@@ -1,4 +1,4 @@
-```kotlin
+
 package com.anywaa.keyboard
 
 import android.content.ClipboardManager
