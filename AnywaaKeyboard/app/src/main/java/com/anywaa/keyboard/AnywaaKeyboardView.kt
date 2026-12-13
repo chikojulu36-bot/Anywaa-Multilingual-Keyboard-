@@ -1,664 +1,242 @@
 package com.anywaa.keyboard
 
-import android.annotation.SuppressLint
-import android.content.Context
-import android.content.res.Configuration
-import android.graphics.Color
-import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.StateListDrawable
-import android.os.Handler
-import android.os.Looper
-import android.util.AttributeSet
-import android.util.TypedValue
-import android.view.Gravity
-import android.view.HapticFeedbackConstants
-import android.view.LayoutInflater
-import android.view.MotionEvent
-import android.view.View
-import android.view.ViewGroup
-import android.widget.FrameLayout
-import android.widget.LinearLayout
-import android.widget.PopupWindow
-import android.widget.TextView
-import kotlin.math.max
-import kotlin.math.min
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 
-class AnywaaKeyboardView @JvmOverloads constructor(
-    context: Context,
-    attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0
-) : LinearLayout(context, attrs, defStyleAttr) {
+data class KeyboardPalette(
+    val keyboardBackground: Color,
+    val keyBackground: Color,
+    val specialKeyBackground: Color,
+    val keyText: Color,
+    val secondaryText: Color,
+    val accentColor: Color,
+    val barBackground: Color
+)
 
-    interface KeyboardListener {
-        fun onTextInput(text: String, keySpec: KeySpec)
-        fun onBackspace()
-        fun onEnter()
-        fun onShiftToggle(isDoubleTap: Boolean)
-        fun onSymbolsToggle()
-        fun onLanguageSwitch()
-        fun onAmharicPageToggle()
-    }
-
-    data class ThemePalette(
-        val keyNormalBg: Int,
-        val keyNormalPressed: Int,
-        val keyNormalStroke: Int,
-        val keySpecialBg: Int,
-        val keySpecialPressed: Int,
-        val keySpecialStroke: Int,
-        val keyModifierBg: Int,
-        val keyModifierPressed: Int,
-        val keyShiftActiveBg: Int,
-        val keyEnterBg: Int,
-        val keyEnterPressed: Int,
-        val textPrimary: Int,
-        val textSecondary: Int,
-        val textSpecial: Int,
-        val textOnAccent: Int,
-        val textOnEnter: Int,
-        val popupBg: Int,
-        val popupStroke: Int,
-        val popupHighlightBg: Int,
-        val popupHighlightText: Int
-    ) {
-        companion object {
-            fun forTheme(theme: KeyboardTheme): ThemePalette = when (theme) {
-                KeyboardTheme.DEFAULT_GREEN -> ThemePalette(
-                    keyNormalBg = Color.parseColor("#FFFFFF"),
-                    keyNormalPressed = Color.parseColor("#DCE9E0"),
-                    keyNormalStroke = Color.parseColor("#C3CCC5"),
-                    keySpecialBg = Color.parseColor("#E9F5EE"),
-                    keySpecialPressed = Color.parseColor("#D4EBD9"),
-                    keySpecialStroke = Color.parseColor("#B6DEC5"),
-                    keyModifierBg = Color.parseColor("#DFE6E0"),
-                    keyModifierPressed = Color.parseColor("#CBD5CD"),
-                    keyShiftActiveBg = Color.parseColor("#0E7C3A"),
-                    keyEnterBg = Color.parseColor("#C81E2B"),
-                    keyEnterPressed = Color.parseColor("#9F141F"),
-                    textPrimary = Color.parseColor("#152018"),
-                    textSecondary = Color.parseColor("#526156"),
-                    textSpecial = Color.parseColor("#095B2A"),
-                    textOnAccent = Color.parseColor("#FFFFFF"),
-                    textOnEnter = Color.parseColor("#FFFFFF"),
-                    popupBg = Color.parseColor("#FFFFFF"),
-                    popupStroke = Color.parseColor("#0E7C3A"),
-                    popupHighlightBg = Color.parseColor("#0E7C3A"),
-                    popupHighlightText = Color.parseColor("#FFFFFF")
-                )
-                KeyboardTheme.MODERN_DARK -> ThemePalette(
-                    keyNormalBg = Color.parseColor("#243129"),
-                    keyNormalPressed = Color.parseColor("#32453A"),
-                    keyNormalStroke = Color.parseColor("#101713"),
-                    keySpecialBg = Color.parseColor("#163D26"),
-                    keySpecialPressed = Color.parseColor("#1F5234"),
-                    keySpecialStroke = Color.parseColor("#24663E"),
-                    keyModifierBg = Color.parseColor("#1B251F"),
-                    keyModifierPressed = Color.parseColor("#29372F"),
-                    keyShiftActiveBg = Color.parseColor("#159949"),
-                    keyEnterBg = Color.parseColor("#C81E2B"),
-                    keyEnterPressed = Color.parseColor("#9F141F"),
-                    textPrimary = Color.parseColor("#F1F6F2"),
-                    textSecondary = Color.parseColor("#96A99B"),
-                    textSpecial = Color.parseColor("#8EE6AE"),
-                    textOnAccent = Color.parseColor("#FFFFFF"),
-                    textOnEnter = Color.parseColor("#FFFFFF"),
-                    popupBg = Color.parseColor("#1B251F"),
-                    popupStroke = Color.parseColor("#159949"),
-                    popupHighlightBg = Color.parseColor("#159949"),
-                    popupHighlightText = Color.parseColor("#FFFFFF")
-                )
-                KeyboardTheme.HIGH_CONTRAST -> ThemePalette(
-                    keyNormalBg = Color.parseColor("#000000"),
-                    keyNormalPressed = Color.parseColor("#242424"),
-                    keyNormalStroke = Color.parseColor("#FFFFFF"),
-                    keySpecialBg = Color.parseColor("#000000"),
-                    keySpecialPressed = Color.parseColor("#262200"),
-                    keySpecialStroke = Color.parseColor("#FFE600"),
-                    keyModifierBg = Color.parseColor("#1C1C1C"),
-                    keyModifierPressed = Color.parseColor("#363636"),
-                    keyShiftActiveBg = Color.parseColor("#FFE600"),
-                    keyEnterBg = Color.parseColor("#FF3B47"),
-                    keyEnterPressed = Color.parseColor("#CC222D"),
-                    textPrimary = Color.parseColor("#FFFFFF"),
-                    textSecondary = Color.parseColor("#FFE600"),
-                    textSpecial = Color.parseColor("#FFE600"),
-                    textOnAccent = Color.parseColor("#000000"),
-                    textOnEnter = Color.parseColor("#000000"),
-                    popupBg = Color.parseColor("#000000"),
-                    popupStroke = Color.parseColor("#FFE600"),
-                    popupHighlightBg = Color.parseColor("#FFE600"),
-                    popupHighlightText = Color.parseColor("#000000")
-                )
-            }
-        }
-    }
-
-    var listener: KeyboardListener? = null
-    var hapticEnabled: Boolean = true
-    var hapticIntensity: HapticIntensity = HapticIntensity.MEDIUM
-    var keyboardTheme: KeyboardTheme = KeyboardTheme.DEFAULT_GREEN
-    var keyFontSizeSp: Float = 15f
-
-    private val mainHandler = Handler(Looper.getMainLooper())
-    private var currentRows: List<List<KeySpec>> = emptyList()
-    private var currentShiftState: ShiftState = ShiftState.OFF
-
-    private var previewPopup: PopupWindow? = null
-    private var longPressPopup: PopupWindow? = null
-    private var longPressOptionViews: List<TextView> = emptyList()
-    private var longPressOptions: List<String> = emptyList()
-    private var selectedLongPressIndex: Int = 0
-    private var isLongPressActive: Boolean = false
-
-    private var activeRunnable: Runnable? = null
-    private var lastShiftTapTime: Long = 0L
-
-    init {
-        orientation = VERTICAL
-    }
-
-    fun render(rows: List<List<KeySpec>>, shiftState: ShiftState) {
-        currentRows = rows
-        currentShiftState = shiftState
-        dismissPopups()
-        removeAllViews()
-
-        val palette = ThemePalette.forTheme(keyboardTheme)
-        val rowHeightPx = computeResponsiveRowHeightPx(rows.size)
-        val rowMarginPx = dpToPx(3)
-        val keyMarginPx = dpToPx(2)
-
-        for ((rowIndex, rowKeys) in rows.withIndex()) {
-            val rowLayout = LinearLayout(context).apply {
-                orientation = HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                layoutParams = LayoutParams(
-                    LayoutParams.MATCH_PARENT,
-                    rowHeightPx
-                ).apply {
-                    topMargin = if (rowIndex == 0) 0 else rowMarginPx
-                }
-            }
-
-            val needsSidePadding = rowKeys.size in 7..8 && rowKeys.none { it.type == KeyType.SHIFT }
-            if (needsSidePadding) {
-                val sidePad = dpToPx(12)
-                rowLayout.setPadding(sidePad, 0, sidePad, 0)
-            } else if (rowKeys.size == 9 && rowKeys.none { it.type == KeyType.SPECIAL_ANYWAA || it.type == KeyType.BACKSPACE } && rowIndex == 1) {
-                val sidePad = dpToPx(8)
-                rowLayout.setPadding(sidePad, 0, sidePad, 0)
-            }
-
-            for (keySpec in rowKeys) {
-                val keyView = createKeyView(keySpec, rowHeightPx, keyMarginPx, palette)
-                rowLayout.addView(keyView)
-            }
-
-            addView(rowLayout)
-        }
-    }
-
-    private fun computeResponsiveRowHeightPx(rowCount: Int): Int {
-        val config = resources.configuration
-        val isLandscape = config.orientation == Configuration.ORIENTATION_LANDSCAPE
-        val screenWidthDp = config.screenWidthDp
-        val baseDp = when {
-            isLandscape -> if (rowCount >= 5) 36 else 42
-            screenWidthDp >= 600 -> if (rowCount >= 5) 50 else 56
-            rowCount >= 5 -> 44
-            else -> 50
-        }
-        return dpToPx(baseDp)
-    }
-
-    @SuppressLint("ClickableViewAccessibility")
-    private fun createKeyView(
-        keySpec: KeySpec,
-        rowHeightPx: Int,
-        keyMarginPx: Int,
-        palette: ThemePalette
-    ): View {
-        val container = FrameLayout(context).apply {
-            layoutParams = LayoutParams(0, rowHeightPx, keySpec.weight).apply {
-                marginStart = keyMarginPx
-                marginEnd = keyMarginPx
-            }
-            isClickable = true
-            isFocusable = false
-        }
-
-        val (bgDrawable, textColor) = resolveKeyAppearance(keySpec, palette)
-        container.background = bgDrawable
-
-        val labelView = TextView(context).apply {
-            layoutParams = FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT
-            )
-            gravity = Gravity.CENTER
-            text = keySpec.resolveDisplayLabel(currentShiftState)
-            setTextColor(textColor)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, resolveKeyTextSizeSp(keySpec))
-            typeface = if (keySpec.type == KeyType.SPECIAL_ANYWAA ||
-                keySpec.type == KeyType.ENTER ||
-                keySpec.type == KeyType.SHIFT
-            ) {
-                Typeface.DEFAULT_BOLD
-            } else {
-                Typeface.DEFAULT
-            }
-            isSingleLine = true
-        }
-        container.addView(labelView)
-
-        if (!keySpec.longPressHint.isNullOrEmpty()) {
-            val hintView = TextView(context).apply {
-                layoutParams = FrameLayout.LayoutParams(
-                    FrameLayout.LayoutParams.WRAP_CONTENT,
-                    FrameLayout.LayoutParams.WRAP_CONTENT,
-                    Gravity.TOP or Gravity.END
-                ).apply {
-                    topMargin = dpToPx(2)
-                    marginEnd = dpToPx(4)
-                }
-                text = keySpec.longPressHint
-                setTextColor(palette.textSecondary)
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 9.5f)
-                isSingleLine = true
-            }
-            container.addView(hintView)
-        }
-
-        container.setOnTouchListener { view, event ->
-            handleKeyTouch(view, keySpec, event)
-            true
-        }
-
-        return container
-    }
-
-    private fun buildKeySelector(
-        normalColor: Int,
-        pressedColor: Int,
-        strokeColor: Int? = null,
-        strokeWidthDp: Int = 1
-    ): StateListDrawable {
-        val radius = dpToPx(7).toFloat()
-        val strokePx = if (strokeColor != null) dpToPx(strokeWidthDp) else 0
-
-        val pressedDrawable = GradientDrawable().apply {
-            shape = GradientDrawable.RECTANGLE
-            cornerRadius = radius
-            setColor(pressedColor)
-            if (strokeColor != null) setStroke(strokePx, strokeColor)
-        }
-        val normalDrawable = GradientDrawable().apply {
-            shape = GradientDrawable.RECTANGLE
-            cornerRadius = radius
-            setColor(normalColor)
-            if (strokeColor != null) setStroke(strokePx, strokeColor)
-        }
-
-        return StateListDrawable().apply {
-            addState(intArrayOf(android.R.attr.state_pressed), pressedDrawable)
-            addState(intArrayOf(), normalDrawable)
-        }
-    }
-
-    private fun resolveKeyAppearance(keySpec: KeySpec, palette: ThemePalette): Pair<StateListDrawable, Int> {
-        val strokeWidth = if (keyboardTheme == KeyboardTheme.HIGH_CONTRAST) 2 else 1
-        return when (keySpec.type) {
-            KeyType.SPECIAL_ANYWAA -> buildKeySelector(
-                palette.keySpecialBg,
-                palette.keySpecialPressed,
-                palette.keySpecialStroke,
-                strokeWidth
-            ) to palette.textSpecial
-            KeyType.ENTER -> buildKeySelector(
-                palette.keyEnterBg,
-                palette.keyEnterPressed,
-                if (keyboardTheme == KeyboardTheme.HIGH_CONTRAST) palette.keyNormalStroke else null,
-                strokeWidth
-            ) to palette.textOnEnter
-            KeyType.SHIFT -> {
-                if (currentShiftState != ShiftState.OFF) {
-                    buildKeySelector(
-                        palette.keyShiftActiveBg,
-                        palette.keyShiftActiveBg,
-                        palette.keySpecialStroke,
-                        strokeWidth
-                    ) to palette.textOnAccent
-                } else {
-                    buildKeySelector(
-                        palette.keyModifierBg,
-                        palette.keyModifierPressed,
-                        if (keyboardTheme == KeyboardTheme.HIGH_CONTRAST) palette.keyNormalStroke else null,
-                        strokeWidth
-                    ) to palette.textPrimary
-                }
-            }
-            KeyType.BACKSPACE,
-            KeyType.SYMBOLS_TOGGLE,
-            KeyType.LANGUAGE_SWITCH,
-            KeyType.AMHARIC_PAGE_TOGGLE -> buildKeySelector(
-                palette.keyModifierBg,
-                palette.keyModifierPressed,
-                if (keyboardTheme == KeyboardTheme.HIGH_CONTRAST) palette.keyNormalStroke else null,
-                strokeWidth
-            ) to palette.textPrimary
-            KeyType.SPACE -> buildKeySelector(
-                palette.keyNormalBg,
-                palette.keyNormalPressed,
-                palette.keyNormalStroke,
-                strokeWidth
-            ) to palette.textSecondary
-            KeyType.CHARACTER -> buildKeySelector(
-                palette.keyNormalBg,
-                palette.keyNormalPressed,
-                palette.keyNormalStroke,
-                strokeWidth
-            ) to palette.textPrimary
-        }
-    }
-
-    private fun resolveKeyTextSizeSp(keySpec: KeySpec): Float {
-        val scale = (keyFontSizeSp / 15f).coerceIn(0.8f, 1.47f)
-        val base = when (keySpec.type) {
-            KeyType.SPACE -> 13f
-            KeyType.SYMBOLS_TOGGLE, KeyType.AMHARIC_PAGE_TOGGLE -> 13f
-            KeyType.ENTER -> if ((keySpec.labelOverride?.length ?: 0) > 2) 13f else 18f
-            KeyType.SHIFT, KeyType.BACKSPACE -> 18f
-            KeyType.SPECIAL_ANYWAA -> if (keySpec.primary.length > 1) 15.5f else 18f
-            else -> 18.5f
-        }
-        return (base * scale).coerceIn(11f, 26f)
-    }
-
-    private fun handleKeyTouch(anchor: View, keySpec: KeySpec, event: MotionEvent) {
-        when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN -> {
-                anchor.isPressed = true
-                isLongPressActive = false
-                triggerHaptic(anchor)
-
-                if (keySpec.type == KeyType.CHARACTER || keySpec.type == KeyType.SPECIAL_ANYWAA) {
-                    showKeyPreview(anchor, keySpec.resolveDisplayLabel(currentShiftState))
-                }
-
-                if (keySpec.type == KeyType.BACKSPACE) {
-                    listener?.onBackspace()
-                    scheduleBackspaceRepeat(anchor)
-                } else if (keySpec.longPressOptions.isNotEmpty()) {
-                    scheduleLongPressPopup(anchor, keySpec)
-                }
-            }
-
-            MotionEvent.ACTION_MOVE -> {
-                if (isLongPressActive && longPressOptionViews.isNotEmpty()) {
-                    updateLongPressSelection(anchor, event.rawX)
-                }
-            }
-
-            MotionEvent.ACTION_UP -> {
-                cancelPendingRunnables()
-                anchor.isPressed = false
-
-                if (isLongPressActive) {
-                    val chosen = longPressOptions.getOrNull(selectedLongPressIndex)
-                    dismissPopups()
-                    isLongPressActive = false
-                    if (!chosen.isNullOrEmpty()) {
-                        listener?.onTextInput(chosen, keySpec)
-                    }
-                    return
-                }
-
-                dismissPopups()
-                if (keySpec.type != KeyType.BACKSPACE) {
-                    dispatchSingleTap(keySpec)
-                }
-            }
-
-            MotionEvent.ACTION_CANCEL -> {
-                cancelPendingRunnables()
-                anchor.isPressed = false
-                isLongPressActive = false
-                dismissPopups()
-            }
-        }
-    }
-
-    private fun dispatchSingleTap(keySpec: KeySpec) {
-        when (keySpec.type) {
-            KeyType.CHARACTER, KeyType.SPECIAL_ANYWAA -> {
-                listener?.onTextInput(keySpec.resolveText(currentShiftState), keySpec)
-            }
-            KeyType.SPACE -> listener?.onTextInput(" ", keySpec)
-            KeyType.BACKSPACE -> listener?.onBackspace()
-            KeyType.ENTER -> listener?.onEnter()
-            KeyType.SYMBOLS_TOGGLE -> listener?.onSymbolsToggle()
-            KeyType.LANGUAGE_SWITCH -> listener?.onLanguageSwitch()
-            KeyType.AMHARIC_PAGE_TOGGLE -> listener?.onAmharicPageToggle()
-            KeyType.SHIFT -> {
-                val now = System.currentTimeMillis()
-                val isDoubleTap = (now - lastShiftTapTime) < 320L
-                lastShiftTapTime = now
-                listener?.onShiftToggle(isDoubleTap)
-            }
-        }
-    }
-
-    private fun scheduleBackspaceRepeat(anchor: View) {
-        cancelPendingRunnables()
-        val repeatRunnable = object : Runnable {
-            override fun run() {
-                if (anchor.isPressed) {
-                    triggerHaptic(anchor)
-                    listener?.onBackspace()
-                    mainHandler.postDelayed(this, 60L)
-                }
-            }
-        }
-        activeRunnable = repeatRunnable
-        mainHandler.postDelayed(repeatRunnable, 360L)
-    }
-
-    private fun scheduleLongPressPopup(anchor: View, keySpec: KeySpec) {
-        cancelPendingRunnables()
-        val runnable = Runnable {
-            if (anchor.isPressed && keySpec.longPressOptions.isNotEmpty()) {
-                isLongPressActive = true
-                previewPopup?.dismiss()
-                previewPopup = null
-                showLongPressPopup(anchor, keySpec.longPressOptions)
-            }
-        }
-        activeRunnable = runnable
-        mainHandler.postDelayed(runnable, 320L)
-    }
-
-    private fun showKeyPreview(anchor: View, label: String) {
-        previewPopup?.dismiss()
-        if (anchor.windowToken == null) return
-
-        val palette = ThemePalette.forTheme(keyboardTheme)
-        val previewBg = GradientDrawable().apply {
-            shape = GradientDrawable.RECTANGLE
-            cornerRadius = dpToPx(8).toFloat()
-            setColor(palette.popupBg)
-            setStroke(dpToPx(2), palette.popupStroke)
-        }
-
-        val width = max(anchor.width + dpToPx(12), dpToPx(46))
-        val height = dpToPx(54)
-
-        val previewView = TextView(context).apply {
-            text = label
-            gravity = Gravity.CENTER
-            setTextColor(palette.textSpecial)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 24f)
-            typeface = Typeface.DEFAULT_BOLD
-            background = previewBg
-            layoutParams = ViewGroup.LayoutParams(width, height)
-        }
-
-        val popup = PopupWindow(previewView, width, height, false).apply {
-            isTouchable = false
-            isOutsideTouchable = false
-        }
-
-        val loc = IntArray(2)
-        anchor.getLocationInWindow(loc)
-        val x = max(dpToPx(4), loc[0] + (anchor.width - width) / 2)
-        val y = max(0, loc[1] - height - dpToPx(6))
-
-        try {
-            popup.showAtLocation(anchor, Gravity.NO_GRAVITY, x, y)
-            previewPopup = popup
-        } catch (_: Exception) {
-        }
-    }
-
-    private fun showLongPressPopup(anchor: View, options: List<String>) {
-        longPressPopup?.dismiss()
-        if (anchor.windowToken == null) return
-
-        val palette = ThemePalette.forTheme(keyboardTheme)
-        val popupLayout = LayoutInflater.from(context)
-            .inflate(R.layout.popup_long_press, this, false) as LinearLayout
-        popupLayout.background = GradientDrawable().apply {
-            shape = GradientDrawable.RECTANGLE
-            cornerRadius = dpToPx(8).toFloat()
-            setColor(palette.popupBg)
-            setStroke(dpToPx(2), palette.popupStroke)
-        }
-
-        val itemWidth = dpToPx(40)
-        val itemHeight = dpToPx(44)
-        val views = mutableListOf<TextView>()
-
-        options.forEach { option ->
-            val tv = TextView(context).apply {
-                layoutParams = LayoutParams(itemWidth, itemHeight).apply {
-                    marginStart = dpToPx(2)
-                    marginEnd = dpToPx(2)
-                }
-                text = option
-                gravity = Gravity.CENTER
-                setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f)
-                typeface = Typeface.DEFAULT_BOLD
-            }
-            views.add(tv)
-            popupLayout.addView(tv)
-        }
-
-        longPressOptions = options
-        longPressOptionViews = views
-        selectedLongPressIndex = 0
-        highlightLongPressOption(0)
-
-        popupLayout.measure(
-            MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED),
-            MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+fun getKeyboardPalette(theme: KeyboardTheme): KeyboardPalette {
+    return when (theme) {
+        KeyboardTheme.DARK -> KeyboardPalette(
+            keyboardBackground = Color(0xFF16171A),
+            keyBackground = Color(0xFF2B2D31),
+            specialKeyBackground = Color(0xFF1F2124),
+            keyText = Color.White,
+            secondaryText = Color(0xFF9CA3AF),
+            accentColor = Color(0xFF3B82F6),
+            barBackground = Color(0xFF1E1F22)
         )
-        val popupW = popupLayout.measuredWidth
-        val popupH = popupLayout.measuredHeight
-
-        val screenWidth = resources.displayMetrics.widthPixels
-        val loc = IntArray(2)
-        anchor.getLocationInWindow(loc)
-        val desiredX = loc[0] + (anchor.width - popupW) / 2
-        val clampedX = min(max(dpToPx(6), desiredX), max(dpToPx(6), screenWidth - popupW - dpToPx(6)))
-        val y = max(0, loc[1] - popupH - dpToPx(8))
-
-        val popup = PopupWindow(popupLayout, popupW, popupH, false).apply {
-            isTouchable = false
-            isOutsideTouchable = false
-        }
-
-        try {
-            popup.showAtLocation(anchor, Gravity.NO_GRAVITY, clampedX, y)
-            longPressPopup = popup
-        } catch (_: Exception) {
-        }
-    }
-
-    private fun updateLongPressSelection(anchor: View, rawTouchX: Float) {
-        if (longPressOptionViews.isEmpty()) return
-        var bestIndex = 0
-        var bestDist = Float.MAX_VALUE
-        val loc = IntArray(2)
-
-        for ((index, tv) in longPressOptionViews.withIndex()) {
-            tv.getLocationOnScreen(loc)
-            val center = loc[0] + tv.width / 2f
-            val dist = kotlin.math.abs(rawTouchX - center)
-            if (dist < bestDist) {
-                bestDist = dist
-                bestIndex = index
-            }
-        }
-
-        if (bestIndex != selectedLongPressIndex) {
-            selectedLongPressIndex = bestIndex
-            highlightLongPressOption(bestIndex)
-            triggerHaptic(anchor)
-        }
-    }
-
-    private fun highlightLongPressOption(activeIndex: Int) {
-        val palette = ThemePalette.forTheme(keyboardTheme)
-        longPressOptionViews.forEachIndexed { index, tv ->
-            if (index == activeIndex) {
-                tv.setBackgroundColor(palette.popupHighlightBg)
-                tv.setTextColor(palette.popupHighlightText)
-            } else {
-                tv.setBackgroundColor(palette.popupBg)
-                tv.setTextColor(palette.textPrimary)
-            }
-        }
-    }
-
-    private fun cancelPendingRunnables() {
-        activeRunnable?.let { mainHandler.removeCallbacks(it) }
-        activeRunnable = null
-    }
-
-    fun dismissPopups() {
-        cancelPendingRunnables()
-        try {
-            previewPopup?.dismiss()
-        } catch (_: Exception) {
-        }
-        try {
-            longPressPopup?.dismiss()
-        } catch (_: Exception) {
-        }
-        previewPopup = null
-        longPressPopup = null
-        longPressOptionViews = emptyList()
-        longPressOptions = emptyList()
-    }
-
-    private fun triggerHaptic(view: View) {
-        if (!hapticEnabled) return
-        val constant = when (hapticIntensity) {
-            HapticIntensity.LIGHT -> HapticFeedbackConstants.CLOCK_TICK
-            HapticIntensity.MEDIUM -> HapticFeedbackConstants.KEYBOARD_TAP
-            HapticIntensity.STRONG -> HapticFeedbackConstants.VIRTUAL_KEY
-        }
-        view.performHapticFeedback(
-            constant,
-            HapticFeedbackConstants.FLAG_IGNORE_GLOBAL_SETTING
+        KeyboardTheme.LIGHT -> KeyboardPalette(
+            keyboardBackground = Color(0xFFD1D5DB),
+            keyBackground = Color.White,
+            specialKeyBackground = Color(0xFFAEB4BE),
+            keyText = Color(0xFF111827),
+            secondaryText = Color(0xFF4B5563),
+            accentColor = Color(0xFF2563EB),
+            barBackground = Color(0xFFE5E7EB)
         )
-    }
-
-    private fun dpToPx(dp: Int): Int {
-        return TypedValue.applyDimension(
-            TypedValue.COMPLEX_UNIT_DIP,
-            dp.toFloat(),
-            resources.displayMetrics
-        ).toInt()
+        KeyboardTheme.ANYWAA_BLUE -> KeyboardPalette(
+            keyboardBackground = Color(0xFF0F172A),
+            keyBackground = Color(0xFF1E3A8A),
+            specialKeyBackground = Color(0xFF172554),
+            keyText = Color.White,
+            secondaryText = Color(0xFF93C5FD),
+            accentColor = Color(0xFF38BDF8),
+            barBackground = Color(0xFF0B1120)
+        )
     }
 }
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun KeyboardScreen(
+    theme: KeyboardTheme,
+    language: KeyboardLanguage,
+    shiftState: ShiftState,
+    forceSymbolsPanel: Boolean,
+    suggestions: List<String>,
+    clipboardItems: List<ClipItem>,
+    onKeyPress: (String) -> Unit,
+    onBackspace: () -> Unit,
+    onEnter: () -> Unit,
+    onShiftTap: () -> Unit,
+    onShiftDoubleTap: () -> Unit,
+    onCycleLanguage: () -> Unit,
+    onSuggestionClick: (String) -> Unit,
+    onCursorMove: (Int) -> Unit,
+    onTogglePinClip: (ClipItem) -> Unit
+) {
+    val palette = remember(theme) { getKeyboardPalette(theme) }
+    var activePanel by remember(forceSymbolsPanel) {
+        mutableStateOf(if (forceSymbolsPanel) ActivePanel.SYMBOLS else ActivePanel.LETTERS)
+    }
+    var selectedAmharicBase by remember { mutableStateOf<String?>(null) }
+    var showPunctuationBar by remember { mutableStateOf(false) }
+
+    val defaultEmojis = remember {
+        listOf(
+            "😀","😂","🥰","😊","🙏","❤️","🔥","👍","🎉","✨",
+            "🇪🇹","🇸🇸","🌍","🤝","👏","💪","😍","😎","🤔","😢",
+            "😭","🙌","💯","🎶","☕","🍲","🌞","🌧️","🏠","📚"
+        )
+    }
+    val quickPunctuations = remember { listOf(",", "?", "!", "'", "\"", "-", ":", ";") }
+    val symbolRows = remember {
+        listOf(
+            listOf("1","2","3","4","5","6","7","8","9","0"),
+            listOf("@","#","$","_","&","-","+","(",")","/"),
+            listOf("*","\"","'",":",";","!","?","~","•","|")
+        )
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(palette.keyboardBackground)
+            .navigationBarsPadding()
+            .padding(bottom = 6.dp)
+    ) {
+        // 1. Suggestion & Tool Bar
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(42.dp)
+                .background(palette.barBackground)
+                .padding(horizontal = 6.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (suggestions.isNotEmpty() && activePanel == ActivePanel.LETTERS) {
+                val arranged = when (suggestions.size) {
+                    1 -> listOf(suggestions[0])
+                    2 -> listOf(suggestions[1], suggestions[0])
+                    else -> listOf(suggestions[1], suggestions[0], suggestions[2])
+                }
+                arranged.forEachIndexed { idx, word ->
+                    val isPrimary = (suggestions.size == 1 && idx == 0) || (suggestions.size >= 2 && idx == 1)
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable {
+                                onSuggestionClick(word)
+                                selectedAmharicBase = null
+                            }
+                    ) {
+                        Text(
+                            text = word,
+                            color = if (isPrimary) palette.keyText else palette.secondaryText,
+                            fontSize = 15.sp,
+                            fontWeight = if (isPrimary) FontWeight.Bold else FontWeight.Normal,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                    if (idx < arranged.lastIndex) {
+                        VerticalDivider(modifier = Modifier.height(18.dp), color = palette.secondaryText.copy(alpha = 0.3f))
+                    }
+                }
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    BarToolButton("⌨️ Keys", activePanel == ActivePanel.LETTERS, palette) {
+                        activePanel = ActivePanel.LETTERS
+                    }
+                    BarToolButton("😊 Emoji", activePanel == ActivePanel.EMOJI, palette) {
+                        activePanel = if (activePanel == ActivePanel.EMOJI) ActivePanel.LETTERS else ActivePanel.EMOJI
+                    }
+                    BarToolButton("📋 Clipboard", activePanel == ActivePanel.CLIPBOARD, palette) {
+                        activePanel = if (activePanel == ActivePanel.CLIPBOARD) ActivePanel.LETTERS else ActivePanel.CLIPBOARD
+                    }
+                }
+            }
+        }
+
+        // 2A. Punctuation Popup Bar
+        if (showPunctuationBar) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(palette.specialKeyBackground)
+                    .padding(horizontal = 8.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                quickPunctuations.forEach { punc ->
+                    Surface(
+                        onClick = {
+                            onKeyPress(punc)
+                            showPunctuationBar = false
+                        },
+                        color = palette.keyBackground,
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.size(38.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(text = punc, color = palette.keyText, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+        }
+
+        // 2B. Amharic 7-Order Fidel Bar
+        if (language == KeyboardLanguage.AMHARIC && activePanel == ActivePanel.LETTERS && selectedAmharicBase != null) {
+            val orders = remember(selectedAmharicBase) {
+                KeyboardLayouts.getAmharicSevenOrders(selectedAmharicBase!!)
+            }
+            LazyRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(palette.specialKeyBackground)
+                    .padding(horizontal = 8.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.SpaceEvenly
+            ) {
+                items(orders) { fidelChar ->
+                    Surface(
+                        onClick = {
+                            onKeyPress(fidelChar)
+                            selectedAmharicBase = null
+                        },
+                        color = palette.accentColor,
+                        shape = RoundedCornerShape(8.dp),
+                        modifier = Modifier.size(42.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(text = fidelChar, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                        }
+                    }
+                }
+            }
+        }
+
+        // 3. Main Panel
+        when (activePanel) {
+            ActivePanel.EMOJI -> {
+                LazyVerticalGrid(
