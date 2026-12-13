@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Anywaa Keyboard</string>
+    <string name="ime_name">Anywaa Keyboard</string>
+    <string name="subtype_anywaa">Anywaa (Dha Anywaa)</string>
+    <string name="subtype_english">English (QWERTY)</string>
+    <string name="subtype_amharic">Amharic (አማርኛ)</string>
+
+    <string name="setup_title">Anywaa Keyboard</string>
+    <string name="setup_subtitle">All-in-one Anywaa, English, Amharic, and Emoji keyboard with local dictionary and stats.</string>
+    <string name="status_enabled_yes">Enabled in Android Settings</string>
+    <string name="status_enabled_no">Not enabled yet — tap Step 1</string>
+    <string name="status_selected_yes">Active keyboard right now</string>
+    <string name="status_selected_no">Not active yet — tap Step 2</string>
+
+    <string name="step_1_title">1. Enable Anywaa Keyboard</string>
+    <string name="step_1_desc">Turn on Anywaa Keyboard in your phone\'s On-screen keyboard list.</string>
+    <string name="step_1_button">Open Keyboard Settings</string>
+
+    <string name="step_2_title">2. Select as Active Keyboard</string>
+    <string name="step_2_desc">Switch your input method to Anywaa Keyboard for WhatsApp, SMS, and all apps.</string>
+    <string name="step_2_button">Choose Anywaa Keyboard</string>
+
+    <string name="step_3_title">3. Test Typing Here</string>
+    <string name="step_3_hint">Tap here to test Anywaa (ä, ë, ï, ö, ø, j, dh, th, ny, nh, ng), English, Amharic, and Emoji…</string>
+
+    <string name="appearance_title">Theme &amp; Accessibility</string>
+    <string name="theme_label">Keyboard Visual Theme</string>
+    <string name="theme_green">Default Green</string>
+    <string name="theme_dark">Modern Dark</string>
+    <string name="theme_contrast">High Contrast</string>
+    <string name="font_size_label">Key Label Font Size</string>
+
+    <string name="preferences_title">Typing &amp; Haptic Preferences</string>
+    <string name="pref_haptic">Key vibration feedback</string>
+    <string name="pref_haptic_intensity">Vibration intensity</string>
+    <string name="pref_click_sound">Key click sound</string>
+    <string name="pref_auto_caps">Auto-capitalize sentences</string>
+    <string name="pref_auto_correct">Anywaa auto-correct &amp; word suggestions</string>
+
+    <string name="stats_title">Local Typing Statistics</string>
+    <string name="dictionary_title">Personal Dictionary &amp; JSON Backup</string>
+    <string name="dictionary_hint">Add Anywaa word (e.g. akïëc)</string>
+    <string name="dictionary_add">Add Word</string>
+    <string name="export_json_button">Export Local JSON Backup</string>
+
+    <string name="privacy_title">100% On-Device Privacy</string>
+    <string name="privacy_body">Anywaa Keyboard requests zero internet or storage permissions. Everything you type, your statistics, and your personal dictionary stay strictly on your phone.</string>
+
+    <string name="alphabet_title">Supported Anywaa Alphabet</string>
+    <string name="alphabet_list">a  ä  b  c  d  dh  e  ë  g  i  ï  j  k  l  m  n  ng  nh  ny  o  ö  ø  p  r  t  th  u  w  y</string>
+</resources>

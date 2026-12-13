@@ -1,0 +1,29 @@
+{
+  "app": "Anywaa Keyboard",
+  "version": 1,
+  "storagePolicy": "on-device-only",
+  "settings": {
+    "activeLanguage": "ANYWAA",
+    "keyboardTheme": "HIGH_CONTRAST",
+    "keyboardPlatformStyle": "IPHONE",
+    "showNumberRow": false,
+    "keyLabelFontSizePx": 18,
+    "hapticEnabled": true,
+    "hapticIntensity": "LIGHT",
+    "clickSoundEnabled": true
+  },
+  "personalDictionary": [
+    {
+      "word": "Keec, jealous",
+      "note": "Custom local word"
+    },
+    {
+      "word": "Dha Anywaa",
+      "note": "Anywaa language name"
+    },
+    {
+      "word": "nyilaal",
+      "note": "Child / youngster"
+    }
+  ]
+}

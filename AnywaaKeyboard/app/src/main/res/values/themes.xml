@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.AnywaaKeyboard" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/anywaa_green</item>
+        <item name="colorOnPrimary">@color/anywaa_white</item>
+        <item name="colorSecondary">@color/anywaa_red</item>
+        <item name="colorOnSecondary">@color/anywaa_white</item>
+        <item name="android:windowBackground">@color/app_bg</item>
+        <item name="android:statusBarColor">@color/anywaa_green</item>
+    </style>
+</resources>

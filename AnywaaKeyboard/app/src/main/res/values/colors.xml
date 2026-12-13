@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Signature Anywaa Palette: Green, Red, and White -->
+    <color name="anywaa_green">#0E7C3A</color>
+    <color name="anywaa_green_dark">#095B2A</color>
+    <color name="anywaa_green_soft">#E9F5EE</color>
+    <color name="anywaa_green_border">#B6DEC5</color>
+
+    <color name="anywaa_red">#C81E2B</color>
+    <color name="anywaa_red_dark">#9F141F</color>
+    <color name="anywaa_red_soft">#FCEBEC</color>
+
+    <color name="anywaa_white">#FFFFFF</color>
+    <color name="keyboard_canvas">#EEF2EE</color>
+    <color name="keyboard_header_bg">#FFFFFF</color>
+    <color name="keyboard_divider">#D6DDD7</color>
+
+    <color name="key_normal_bg">#FFFFFF</color>
+    <color name="key_normal_pressed">#DCE9E0</color>
+    <color name="key_shadow">#C3CCC5</color>
+
+    <color name="key_modifier_bg">#DFE6E0</color>
+    <color name="key_modifier_pressed">#CBD5CD</color>
+
+    <color name="key_text_primary">#152018</color>
+    <color name="key_text_secondary">#526156</color>
+    <color name="key_text_special">#095B2A</color>
+    <color name="key_text_on_accent">#FFFFFF</color>
+
+    <color name="app_bg">#F7F9F7</color>
+    <color name="card_bg">#FFFFFF</color>
+    <color name="card_border">#DCE3DD</color>
+    <color name="text_primary">#111A14</color>
+    <color name="text_secondary">#4C5B51</color>
+</resources>

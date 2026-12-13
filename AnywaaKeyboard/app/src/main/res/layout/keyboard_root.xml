@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/keyboardRootContainer"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/keyboard_canvas"
+    android:orientation="vertical">
+
+    <!-- Subtle Anywaa Green / White / Red Tricolor Accent Line -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="3dp"
+        android:orientation="horizontal">
+        <View
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@color/anywaa_green" />
+        <View
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@color/anywaa_white" />
+        <View
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@color/anywaa_red" />
+    </LinearLayout>
+
+    <!-- Language & Emoji Bar: Instant 1-tap switching between Anywaa, English, Amharic, and Emoji -->
+    <LinearLayout
+        android:id="@+id/languageHeaderBar"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:background="@color/keyboard_header_bg"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="6dp"
+        android:paddingEnd="6dp">
+
+        <TextView
+            android:id="@+id/tabAnywaa"
+            android:layout_width="0dp"
+            android:layout_height="30dp"
+            android:layout_marginEnd="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_lang_tab_active"
+            android:gravity="center"
+            android:singleLine="true"
+            android:text="Anywaa"
+            android:textColor="@color/anywaa_white"
+            android:textSize="12.5sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tabEnglish"
+            android:layout_width="0dp"
+            android:layout_height="30dp"
+            android:layout_marginEnd="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_lang_tab_inactive"
+            android:gravity="center"
+            android:singleLine="true"
+            android:text="English"
+            android:textColor="@color/key_text_primary"
+            android:textSize="12.5sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tabAmharic"
+            android:layout_width="0dp"
+            android:layout_height="30dp"
+            android:layout_marginEnd="4dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_lang_tab_inactive"
+            android:gravity="center"
+            android:singleLine="true"
+            android:text="አማርኛ"
+            android:textColor="@color/key_text_primary"
+            android:textSize="12.5sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tabEmoji"
+            android:layout_width="0dp"
+            android:layout_height="30dp"
+            android:layout_weight="0.85"
+            android:background="@drawable/bg_lang_tab_inactive"
+            android:gravity="center"
+            android:singleLine="true"
+            android:text="Emoji"
+            android:textColor="@color/key_text_primary"
+            android:textSize="12.5sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- Anywaa Auto-Correct & Next-Word Suggestion Bar -->
+    <LinearLayout
+        android:id="@+id/anywaaSuggestionBar"
+        android:layout_width="match_parent"
+        android:layout_height="38dp"
+        android:background="@color/keyboard_header_bg"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="6dp"
+        android:paddingEnd="6dp"
+        android:visibility="gone" />
+
+    <!-- Amharic Fidel 7-Order Vowel Bar -->
+    <LinearLayout
+        android:id="@+id/amharicOrderBar"
+        android:layout_width="match_parent"
+        android:layout_height="42dp"
+        android:background="@color/anywaa_green_soft"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="6dp"
+        android:paddingEnd="6dp"
+        android:visibility="gone" />
+
+    <View
+        android:id="@+id/keyboardDivider"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/keyboard_divider" />
+
+    <!-- Native Responsive Keyboard View -->
+    <com.anywaa.keyboard.AnywaaKeyboardView
+        android:id="@+id/anywaaKeyboardView"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="6dp"
+        android:paddingBottom="8dp"
+        android:paddingStart="3dp"
+        android:paddingEnd="3dp" />
+
+    <!-- Custom On-Device Emoji Keyboard Panel -->
+    <LinearLayout
+        android:id="@+id/emojiPanel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="6dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/emojiCategoryBar"
+            android:layout_width="match_parent"
+            android:layout_height="34dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical" />
+
+        <LinearLayout
+            android:id="@+id/emojiGridContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="vertical" />
+
+        <LinearLayout
+            android:id="@+id/emojiBottomRow"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical" />
+    </LinearLayout>
+
+</LinearLayout>

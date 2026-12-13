@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- White keyboard frame icon -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M24,34C24,30.69 26.69,28 30,28H78C81.31,28 84,30.69 84,34V62C84,65.31 81.31,68 78,68H30C26.69,68 24,65.31 24,62V34Z" />
+    <!-- Top row keys -->
+    <path
+        android:fillColor="#0E7C3A"
+        android:pathData="M31,35H39V42H31V35ZM43,35H51V42H43V35ZM55,35H63V42H55V35ZM67,35H77V42H67V35Z" />
+    <!-- Middle row keys -->
+    <path
+        android:fillColor="#0E7C3A"
+        android:pathData="M31,45H41V52H31V45ZM44,45H54V52H44V45ZM57,45H67V52H57V45ZM70,45H77V52H70V45Z" />
+    <!-- Spacebar & crimson Enter key -->
+    <path
+        android:fillColor="#0E7C3A"
+        android:pathData="M31,55H64V62H31V55Z" />
+    <path
+        android:fillColor="#C81E2B"
+        android:pathData="M67,55H77V62H67V55Z" />
+</vector>
