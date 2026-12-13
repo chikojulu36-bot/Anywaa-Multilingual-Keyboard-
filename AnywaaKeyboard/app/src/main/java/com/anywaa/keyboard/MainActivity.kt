@@ -1,3 +1,5 @@
+
+```kotlin
 package com.anywaa.keyboard
 
 import android.content.Context
@@ -5,270 +7,213 @@ import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
 import android.view.inputmethod.InputMethodManager
-import android.widget.EditText
-import android.widget.RadioGroup
-import android.widget.SeekBar
-import android.widget.TextView
-import android.widget.Toast
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
-import com.google.android.material.button.MaterialButton
-import com.google.android.material.switchmaterial.SwitchMaterial
-import org.json.JSONArray
-import org.json.JSONObject
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 
-class MainActivity : AppCompatActivity() {
-
-    private lateinit var txtEnabledStatus: TextView
-    private lateinit var txtSelectedStatus: TextView
-    private lateinit var btnEnableKeyboard: MaterialButton
-    private lateinit var btnSelectKeyboard: MaterialButton
-    private lateinit var radioThemeGroup: RadioGroup
-    private lateinit var seekFontSize: SeekBar
-    private lateinit var txtFontSizeValue: TextView
-    private lateinit var switchHaptic: SwitchMaterial
-    private lateinit var radioHapticIntensity: RadioGroup
-    private lateinit var switchClickSound: SwitchMaterial
-    private lateinit var switchAutoCaps: SwitchMaterial
-    private lateinit var switchAutoCorrect: SwitchMaterial
-    private lateinit var txtStatsSummary: TextView
-    private lateinit var editNewDictionaryWord: EditText
-    private lateinit var btnAddDictionaryWord: MaterialButton
-    private lateinit var txtDictionaryList: TextView
-    private lateinit var btnExportJson: MaterialButton
-
-    private val dictionary = AnywaaDictionary()
-
-    private val exportJsonLauncher = registerForActivityResult(
-        ActivityResultContracts.CreateDocument("application/json")
-    ) { uri ->
-        if (uri != null) {
-            try {
-                contentResolver.openOutputStream(uri)?.use { stream ->
-                    stream.write(buildBackupJson().toByteArray(Charsets.UTF_8))
-                }
-                Toast.makeText(this, "Exported local JSON backup", Toast.LENGTH_SHORT).show()
-            } catch (_: Exception) {
-                Toast.makeText(this, "Unable to write JSON file", Toast.LENGTH_SHORT).show()
-            }
-        }
-    }
-
+class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
-
-        dictionary.loadOnDeviceStore(this)
-
-        txtEnabledStatus = findViewById(R.id.txtEnabledStatus)
-        txtSelectedStatus = findViewById(R.id.txtSelectedStatus)
-        btnEnableKeyboard = findViewById(R.id.btnEnableKeyboard)
-        btnSelectKeyboard = findViewById(R.id.btnSelectKeyboard)
-        radioThemeGroup = findViewById(R.id.radioThemeGroup)
-        seekFontSize = findViewById(R.id.seekFontSize)
-        txtFontSizeValue = findViewById(R.id.txtFontSizeValue)
-        switchHaptic = findViewById(R.id.switchHaptic)
-        radioHapticIntensity = findViewById(R.id.radioHapticIntensity)
-        switchClickSound = findViewById(R.id.switchClickSound)
-        switchAutoCaps = findViewById(R.id.switchAutoCaps)
-        switchAutoCorrect = findViewById(R.id.switchAutoCorrect)
-        txtStatsSummary = findViewById(R.id.txtStatsSummary)
-        editNewDictionaryWord = findViewById(R.id.editNewDictionaryWord)
-        btnAddDictionaryWord = findViewById(R.id.btnAddDictionaryWord)
-        txtDictionaryList = findViewById(R.id.txtDictionaryList)
-        btnExportJson = findViewById(R.id.btnExportJson)
-
-        val prefs = getSharedPreferences(AnywaaInputMethodService.PREFS_NAME, Context.MODE_PRIVATE)
-
-        // Theme selection
-        when (prefs.getString(AnywaaInputMethodService.KEY_THEME, KeyboardTheme.DEFAULT_GREEN.name)) {
-            KeyboardTheme.MODERN_DARK.name -> radioThemeGroup.check(R.id.radioThemeDark)
-            KeyboardTheme.HIGH_CONTRAST.name -> radioThemeGroup.check(R.id.radioThemeContrast)
-            else -> radioThemeGroup.check(R.id.radioThemeGreen)
-        }
-        radioThemeGroup.setOnCheckedChangeListener { _, checkedId ->
-            val theme = when (checkedId) {
-                R.id.radioThemeDark -> KeyboardTheme.MODERN_DARK
-                R.id.radioThemeContrast -> KeyboardTheme.HIGH_CONTRAST
-                else -> KeyboardTheme.DEFAULT_GREEN
-            }
-            prefs.edit().putString(AnywaaInputMethodService.KEY_THEME, theme.name).apply()
-        }
-
-        // Font size slider (12sp .. 22sp mapped to progress 0 .. 10)
-        val savedSize = prefs.getInt(AnywaaInputMethodService.KEY_FONT_SIZE_SP, 15).coerceIn(12, 22)
-        seekFontSize.progress = savedSize - 12
-        txtFontSizeValue.text = "${savedSize}sp"
-        seekFontSize.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
-            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                val sizeSp = 12 + progress
-                txtFontSizeValue.text = "${sizeSp}sp"
-                if (fromUser) {
-                    prefs.edit().putInt(AnywaaInputMethodService.KEY_FONT_SIZE_SP, sizeSp).apply()
+        setContent {
+            MaterialTheme(
+                colorScheme = darkColorScheme(
+                    background = Color(0xFF121316),
+                    surface = Color(0xFF1E1F24),
+                    primary = Color(0xFF3B82F6)
+                )
+            ) {
+                Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    AnywaaHomeScreen()
                 }
             }
-            override fun onStartTrackingTouch(seekBar: SeekBar?) {}
-            override fun onStopTrackingTouch(seekBar: SeekBar?) {}
-        })
-
-        // Typing & Haptics
-        switchHaptic.isChecked = prefs.getBoolean(AnywaaInputMethodService.KEY_HAPTIC, true)
-        switchClickSound.isChecked = prefs.getBoolean(AnywaaInputMethodService.KEY_CLICK_SOUND, true)
-        switchAutoCaps.isChecked = prefs.getBoolean(AnywaaInputMethodService.KEY_AUTO_CAPS, true)
-        switchAutoCorrect.isChecked = prefs.getBoolean(AnywaaInputMethodService.KEY_AUTO_CORRECT, true)
-
-        when (prefs.getString(AnywaaInputMethodService.KEY_HAPTIC_INTENSITY, HapticIntensity.MEDIUM.name)) {
-            HapticIntensity.LIGHT.name -> radioHapticIntensity.check(R.id.radioHapticLight)
-            HapticIntensity.STRONG.name -> radioHapticIntensity.check(R.id.radioHapticStrong)
-            else -> radioHapticIntensity.check(R.id.radioHapticMedium)
-        }
-        radioHapticIntensity.setOnCheckedChangeListener { _, checkedId ->
-            val intensity = when (checkedId) {
-                R.id.radioHapticLight -> HapticIntensity.LIGHT
-                R.id.radioHapticStrong -> HapticIntensity.STRONG
-                else -> HapticIntensity.MEDIUM
-            }
-            prefs.edit().putString(AnywaaInputMethodService.KEY_HAPTIC_INTENSITY, intensity.name).apply()
-        }
-
-        switchHaptic.setOnCheckedChangeListener { _, isChecked ->
-            prefs.edit().putBoolean(AnywaaInputMethodService.KEY_HAPTIC, isChecked).apply()
-        }
-        switchClickSound.setOnCheckedChangeListener { _, isChecked ->
-            prefs.edit().putBoolean(AnywaaInputMethodService.KEY_CLICK_SOUND, isChecked).apply()
-        }
-        switchAutoCaps.setOnCheckedChangeListener { _, isChecked ->
-            prefs.edit().putBoolean(AnywaaInputMethodService.KEY_AUTO_CAPS, isChecked).apply()
-        }
-        switchAutoCorrect.setOnCheckedChangeListener { _, isChecked ->
-            prefs.edit().putBoolean(AnywaaInputMethodService.KEY_AUTO_CORRECT, isChecked).apply()
-        }
-
-        btnEnableKeyboard.setOnClickListener {
-            startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS))
-        }
-
-        btnSelectKeyboard.setOnClickListener {
-            val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-            imm.showInputMethodPicker()
-        }
-
-        btnAddDictionaryWord.setOnClickListener {
-            val word = editNewDictionaryWord.text.toString().trim()
-            if (word.isNotEmpty()) {
-                dictionary.addPersonalEntry(this, word)
-                editNewDictionaryWord.setText("")
-                refreshLocalDataViews()
-            }
-        }
-
-        btnExportJson.setOnClickListener {
-            exportJsonLauncher.launch("anywaa-keyboard-local-backup.json")
-        }
-
-        refreshLocalDataViews()
-    }
-
-    override fun onResume() {
-        super.onResume()
-        dictionary.reloadPersonalEntries(this)
-        refreshKeyboardStatus()
-        refreshLocalDataViews()
-    }
-
-    override fun onWindowFocusChanged(hasFocus: Boolean) {
-        super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) {
-            refreshKeyboardStatus()
-            refreshLocalDataViews()
-        }
-    }
-
-    private fun refreshLocalDataViews() {
-        val prefs = getSharedPreferences(AnywaaInputMethodService.PREFS_NAME, Context.MODE_PRIVATE)
-        val totalKeys = prefs.getLong(AnywaaInputMethodService.KEY_TOTAL_KEYS, 0L)
-        val anywaaWords = prefs.getLong(AnywaaInputMethodService.KEY_ANYWAA_WORDS, 0L)
-        val rawFreqs = prefs.getString(AnywaaInputMethodService.KEY_CHAR_FREQS, "{}") ?: "{}"
-        val freqsObj = try { JSONObject(rawFreqs) } catch (_: Exception) { JSONObject() }
-
-        val topChars = freqsObj.keys().asSequence()
-            .map { it to freqsObj.optInt(it, 0) }
-            .sortedByDescending { it.second }
-            .take(5)
-            .joinToString(" · ") { "${it.first} (${it.second})" }
-
-        txtStatsSummary.text = if (totalKeys == 0L) {
-            "Keys pressed: 0 · Anywaa words composed: 0\nStart typing in Step 3 or any app to track local usage."
-        } else {
-            "Keys pressed: $totalKeys · Anywaa words composed: $anywaaWords" +
-                if (topChars.isNotEmpty()) "\nTop Anywaa keys: $topChars" else ""
-        }
-
-        val entries = dictionary.getPersonalEntries()
-        txtDictionaryList.text = if (entries.isEmpty()) {
-            "No custom dictionary words saved yet."
-        } else {
-            entries.joinToString("\n") { "• ${it.word} — ${it.note}" }
-        }
-    }
-
-    private fun buildBackupJson(): String {
-        val prefs = getSharedPreferences(AnywaaInputMethodService.PREFS_NAME, Context.MODE_PRIVATE)
-        val root = JSONObject()
-        root.put("app", "Anywaa Keyboard")
-        root.put("storagePolicy", "on-device-only")
-        root.put("settings", JSONObject().apply {
-            put("activeLanguage", prefs.getString(AnywaaInputMethodService.KEY_LANGUAGE, KeyboardLanguage.ANYWAA.name))
-            put("keyboardTheme", prefs.getString(AnywaaInputMethodService.KEY_THEME, KeyboardTheme.DEFAULT_GREEN.name))
-            put("keyLabelFontSizePx", prefs.getInt(AnywaaInputMethodService.KEY_FONT_SIZE_SP, 15))
-            put("hapticEnabled", prefs.getBoolean(AnywaaInputMethodService.KEY_HAPTIC, true))
-            put("hapticIntensity", prefs.getString(AnywaaInputMethodService.KEY_HAPTIC_INTENSITY, HapticIntensity.MEDIUM.name))
-            put("clickSoundEnabled", prefs.getBoolean(AnywaaInputMethodService.KEY_CLICK_SOUND, true))
-        })
-        root.put("usageStatistics", JSONObject().apply {
-            put("totalKeysPressed", prefs.getLong(AnywaaInputMethodService.KEY_TOTAL_KEYS, 0L))
-            put("anywaaWordsComposed", prefs.getLong(AnywaaInputMethodService.KEY_ANYWAA_WORDS, 0L))
-            val rawFreqs = prefs.getString(AnywaaInputMethodService.KEY_CHAR_FREQS, "{}") ?: "{}"
-            put("characterFrequencies", try { JSONObject(rawFreqs) } catch (_: Exception) { JSONObject() })
-        })
-        val dictArr = JSONArray()
-        for (entry in dictionary.getPersonalEntries()) {
-            dictArr.put(JSONObject().apply {
-                put("word", entry.word)
-                put("note", entry.note)
-            })
-        }
-        root.put("personalDictionary", dictArr)
-        return root.toString(2)
-    }
-
-    private fun refreshKeyboardStatus() {
-        val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-        val isEnabled = imm.enabledInputMethodList.any {
-            it.packageName == packageName
-        }
-
-        val defaultIme = Settings.Secure.getString(
-            contentResolver,
-            Settings.Secure.DEFAULT_INPUT_METHOD
-        ) ?: ""
-        val isSelected = defaultIme.startsWith("$packageName/")
-
-        if (isEnabled) {
-            txtEnabledStatus.text = getString(R.string.status_enabled_yes)
-            txtEnabledStatus.setTextColor(ContextCompat.getColor(this, R.color.anywaa_green))
-        } else {
-            txtEnabledStatus.text = getString(R.string.status_enabled_no)
-            txtEnabledStatus.setTextColor(ContextCompat.getColor(this, R.color.anywaa_red))
-        }
-
-        if (isSelected) {
-            txtSelectedStatus.text = getString(R.string.status_selected_yes)
-            txtSelectedStatus.setTextColor(ContextCompat.getColor(this, R.color.anywaa_green))
-        } else {
-            txtSelectedStatus.text = getString(R.string.status_selected_no)
-            txtSelectedStatus.setTextColor(ContextCompat.getColor(this, R.color.text_secondary))
         }
     }
 }
+
+@Composable
+fun AnywaaHomeScreen() {
+    val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val prefs = remember { KeyboardPrefs(context) }
+
+    var isEnabled by remember { mutableStateOf(checkKeyboardEnabled(context)) }
+    var isSelected by remember { mutableStateOf(checkKeyboardSelected(context)) }
+    var testText by remember { mutableStateOf("") }
+
+    var selectedTheme by remember { mutableStateOf(prefs.theme) }
+    var vibrationEnabled by remember { mutableStateOf(prefs.vibrationEnabled) }
+    var soundEnabled by remember { mutableStateOf(prefs.soundEnabled) }
+    var autoCapsEnabled by remember { mutableStateOf(prefs.autoCapitalize) }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                isEnabled = checkKeyboardEnabled(context)
+                isSelected = checkKeyboardSelected(context)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    Column(
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        Card(
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1F24)),
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(modifier = Modifier.padding(20.dp)) {
+                Text("Anywaa Multilingual Keyboard", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                Spacer(modifier = Modifier.height(6.dp))
+                Text("Dha Anywaa (29 Alphabet) • English • አማርኛ", fontSize = 14.sp, color = Color(0xFF9CA3AF))
+            }
+        }
+
+        SetupStepCard(
+            stepNumber = "1",
+            title = "Enable Anywaa Keyboard",
+            description = "Turn on Anywaa Multilingual Keyboard in your phone's on-screen keyboard settings.",
+            buttonText = if (isEnabled) "Enabled ✓" else "Open Keyboard Settings",
+            isCompleted = isEnabled,
+            onClick = { context.startActivity(Intent(Settings.ACTION_INPUT_METHOD_SETTINGS)) }
+        )
+
+        SetupStepCard(
+            stepNumber = "2",
+            title = "Select Active Keyboard",
+            description = "Switch your default input method to Anywaa Keyboard.",
+            buttonText = if (isSelected) "Selected ✓" else "Choose Keyboard",
+            isCompleted = isSelected,
+            enabled = isEnabled,
+            onClick = {
+                val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+                imm.showInputMethodPicker()
+            }
+        )
+
+        Card(
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1F24)),
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text("Test Your Keyboard", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+                Spacer(modifier = Modifier.height(8.dp))
+                OutlinedTextField(
+                    value = testText,
+                    onValueChange = { testText = it },
+                    placeholder = { Text("Tap here to type Dha Anywaa, English, or አማርኛ...") },
+                    modifier = Modifier.fillMaxWidth().height(110.dp),
+                    shape = RoundedCornerShape(12.dp)
+                )
+                if (testText.isNotEmpty()) {
+                    TextButton(onClick = { testText = "" }, modifier = Modifier.align(Alignment.End)) {
+                        Text("Clear Text", color = Color(0xFF9CA3AF))
+                    }
+                }
+            }
+        }
+
+        Card(
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1F24)),
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text("Keyboard Theme", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+                Spacer(modifier = Modifier.height(12.dp))
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    KeyboardTheme.entries.forEach { themeOption ->
+                        val isCurrent = selectedTheme == themeOption
+                        val previewBg = when (themeOption) {
+                            KeyboardTheme.DARK -> Color(0xFF2B2D31)
+                            KeyboardTheme.LIGHT -> Color(0xFFE5E7EB)
+                            KeyboardTheme.ANYWAA_BLUE -> Color(0xFF1E3A8A)
+                        }
+                        val previewText = if (themeOption == KeyboardTheme.LIGHT) Color.Black else Color.White
+
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .weight(1f)
+                                .height(54.dp)
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(previewBg)
+                                .border(
+                                    width = if (isCurrent) 2.dp else 1.dp,
+                                    color = if (isCurrent) Color(0xFF3B82F6) else Color(0xFF3A3D42),
+                                    shape = RoundedCornerShape(12.dp)
+                                )
+                                .clickable {
+                                    selectedTheme = themeOption
+                                    prefs.theme = themeOption
+                                }
+                        ) {
+                            Text(
+                                text = if (isCurrent) "✓ ${themeOption.label}" else themeOption.label,
+                                color = previewText,
+                                fontSize = 13.sp,
+                                fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        Card(
+            colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1F24)),
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text("Sound & Typing Feedback", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+                SettingToggleRow("Keypress Sound", "Play a click sound when tapping keys", soundEnabled) {
+                    soundEnabled = it
+                    prefs.soundEnabled = it
+                }
+                HorizontalDivider(color = Color(0xFF2C2E33))
+                SettingToggleRow("Haptic Vibration", "Vibrate gently on each key tap", vibrationEnabled) {
+                    vibrationEnabled = it
+                    prefs.vibrationEnabled = it
+                }
+                HorizontalDivider(color = Color(0xFF2C2E33))
+                SettingToggleRow("Auto-Capitalization", "Capitalize first letter of sentences", autoCapsEnabled) {
+                    autoCapsEnabled = it
+                    prefs.autoCapitalize = it
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingToggleRow(title: String, subtitle: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().clickable { onCheckedChange(!checked) },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Column(modifier = Modifier.weight
