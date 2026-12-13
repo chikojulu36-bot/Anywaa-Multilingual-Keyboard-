@@ -1,0 +1,39 @@
+name: Build Anywaa Multilingual Keyboard APK
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./AnywaaKeyboard
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'gradle'
+          cache-dependency-path: |
+            AnywaaKeyboard/**/*.gradle*
+            AnywaaKeyboard/**/gradle-wrapper.properties
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Build Debug APK
+        run: ./gradlew assembleDebug
+
+      - name: Upload Anywaa Keyboard APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Anywaa-Keyboard-APK
+          path: AnywaaKeyboard/app/build/outputs/apk/debug/app-debug.apk
