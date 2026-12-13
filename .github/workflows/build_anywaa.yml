@@ -1,4 +1,4 @@
-  name: Build Anywaa Multilingual Keyboard APK
+name: Build Anywaa Multilingual Keyboard APK
 
 on:
   push:
