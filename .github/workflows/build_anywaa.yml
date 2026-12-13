@@ -1,4 +1,4 @@
-name: Build Anywaa Multilingual Keyboard APK
+  name: Build Anywaa Multilingual Keyboard APK
 
 on:
   push:
@@ -21,16 +21,12 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
-          cache: 'gradle'
-          cache-dependency-path: |
-            AnywaaKeyboard/**/*.gradle*
-            AnywaaKeyboard/**/gradle-wrapper.properties
 
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
 
       - name: Build Debug APK
-        run: ./gradlew assembleDebug
+        run: gradle assembleDebug
 
       - name: Upload Anywaa Keyboard APK
         uses: actions/upload-artifact@v4
