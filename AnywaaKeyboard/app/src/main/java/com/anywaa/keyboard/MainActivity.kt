@@ -226,5 +226,4 @@ private fun SetupStepCard(
     enabled: Boolean = true,
     onClick: () -> Unit
 ) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1F24)),
+    Card(         
