@@ -6,7 +6,7 @@ import org.json.JSONObject
 
 class KeyboardPrefs(context: Context) {
 
-    private val prefs = context.getSharedPreferences("anywaa_keyboard_prefs", Context.MODE_PRIVATE)
+    val prefs = context.getSharedPreferences("anywaa_keyboard_prefs", Context.MODE_PRIVATE)
 
     companion object {
         const val THEME_GREEN = "green"
@@ -30,6 +30,10 @@ class KeyboardPrefs(context: Context) {
         get() = prefs.getBoolean("haptic_enabled", true)
         set(value) = prefs.edit().putBoolean("haptic_enabled", value).apply()
 
+    var vibrationEnabled: Boolean
+        get() = hapticEnabled
+        set(value) { hapticEnabled = value }
+
     var hapticIntensity: String
         get() = prefs.getString("haptic_intensity", HAPTIC_MEDIUM) ?: HAPTIC_MEDIUM
         set(value) = prefs.edit().putString("haptic_intensity", value).apply()
@@ -38,9 +42,25 @@ class KeyboardPrefs(context: Context) {
         get() = prefs.getBoolean("click_sound", false)
         set(value) = prefs.edit().putBoolean("click_sound", value).apply()
 
+    var soundOnKeypress: Boolean
+        get() = clickSoundEnabled
+        set(value) { clickSoundEnabled = value }
+
+    var soundEnabled: Boolean
+        get() = clickSoundEnabled
+        set(value) { clickSoundEnabled = value }
+
     var autoCapsEnabled: Boolean
         get() = prefs.getBoolean("auto_caps", true)
         set(value) = prefs.edit().putBoolean("auto_caps", value).apply()
+
+    var autoCaps: Boolean
+        get() = autoCapsEnabled
+        set(value) { autoCapsEnabled = value }
+
+    var autoCapitalize: Boolean
+        get() = autoCapsEnabled
+        set(value) { autoCapsEnabled = value }
 
     var autoCorrectEnabled: Boolean
         get() = prefs.getBoolean("auto_correct", true)
