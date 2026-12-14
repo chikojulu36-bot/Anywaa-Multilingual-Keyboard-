@@ -1,4 +1,3 @@
-
 package com.anywaa.keyboard
 
 import android.content.Context
@@ -58,10 +57,10 @@ fun AnywaaHomeScreen() {
     var isSelected by remember { mutableStateOf(checkKeyboardSelected(context)) }
     var testText by remember { mutableStateOf("") }
 
-    var selectedTheme by remember { mutableStateOf(prefs.theme) }
+    var selectedThemeName by remember { mutableStateOf(prefs.theme) }
     var vibrationEnabled by remember { mutableStateOf(prefs.vibrationEnabled) }
-    var soundEnabled by remember { mutableStateOf(prefs.soundEnabled) }
-    var autoCapsEnabled by remember { mutableStateOf(prefs.autoCapitalize) }
+    var soundEnabled by remember { mutableStateOf(prefs.soundOnKeypress) }
+    var autoCapsEnabled by remember { mutableStateOf(prefs.autoCaps) }
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
@@ -75,7 +74,10 @@ fun AnywaaHomeScreen() {
     }
 
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Card(
@@ -124,7 +126,9 @@ fun AnywaaHomeScreen() {
                     value = testText,
                     onValueChange = { testText = it },
                     placeholder = { Text("Tap here to type Dha Anywaa, English, or አማርኛ...") },
-                    modifier = Modifier.fillMaxWidth().height(110.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(110.dp),
                     shape = RoundedCornerShape(12.dp)
                 )
                 if (testText.isNotEmpty()) {
@@ -145,13 +149,17 @@ fun AnywaaHomeScreen() {
                 Spacer(modifier = Modifier.height(12.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     KeyboardTheme.entries.forEach { themeOption ->
-                        val isCurrent = selectedTheme == themeOption
+                        val isCurrent = selectedThemeName == themeOption.name
                         val previewBg = when (themeOption) {
-                            KeyboardTheme.DARK -> Color(0xFF2B2D31)
-                            KeyboardTheme.LIGHT -> Color(0xFFE5E7EB)
-                            KeyboardTheme.ANYWAA_BLUE -> Color(0xFF1E3A8A)
+                            KeyboardTheme.DEFAULT_GREEN -> Color(0xFF065F46)
+                            KeyboardTheme.MODERN_DARK -> Color(0xFF2B2D31)
+                            KeyboardTheme.HIGH_CONTRAST -> Color(0xFF000000)
                         }
-                        val previewText = if (themeOption == KeyboardTheme.LIGHT) Color.Black else Color.White
+                        val themeLabel = when (themeOption) {
+                            KeyboardTheme.DEFAULT_GREEN -> "Green"
+                            KeyboardTheme.MODERN_DARK -> "Dark"
+                            KeyboardTheme.HIGH_CONTRAST -> "Contrast"
+                        }
 
                         Box(
                             contentAlignment = Alignment.Center,
@@ -166,13 +174,13 @@ fun AnywaaHomeScreen() {
                                     shape = RoundedCornerShape(12.dp)
                                 )
                                 .clickable {
-                                    selectedTheme = themeOption
-                                    prefs.theme = themeOption
+                                    selectedThemeName = themeOption.name
+                                    prefs.theme = themeOption.name
                                 }
                         ) {
                             Text(
-                                text = if (isCurrent) "✓ ${themeOption.label}" else themeOption.label,
-                                color = previewText,
+                                text = if (isCurrent) "✓ $themeLabel" else themeLabel,
+                                color = Color.White,
                                 fontSize = 13.sp,
                                 fontWeight = if (isCurrent) FontWeight.Bold else FontWeight.Medium
                             )
@@ -191,7 +199,7 @@ fun AnywaaHomeScreen() {
                 Text("Sound & Typing Feedback", fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
                 SettingToggleRow("Keypress Sound", "Play a click sound when tapping keys", soundEnabled) {
                     soundEnabled = it
-                    prefs.soundEnabled = it
+                    prefs.soundOnKeypress = it
                 }
                 HorizontalDivider(color = Color(0xFF2C2E33))
                 SettingToggleRow("Haptic Vibration", "Vibrate gently on each key tap", vibrationEnabled) {
@@ -201,7 +209,7 @@ fun AnywaaHomeScreen() {
                 HorizontalDivider(color = Color(0xFF2C2E33))
                 SettingToggleRow("Auto-Capitalization", "Capitalize first letter of sentences", autoCapsEnabled) {
                     autoCapsEnabled = it
-                    prefs.autoCapitalize = it
+                    prefs.autoCaps = it
                 }
             }
         }
@@ -209,10 +217,14 @@ fun AnywaaHomeScreen() {
 }
 
 @Composable
-private fun SettingToggleRow(title: String, subtitle: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
-    Row(
-        modifier = Modifier.fillMaxWidth().clickable { onCheckedChange(!checked) },
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Column(modifier = Modifier.weight
+private fun SetupStepCard(
+    stepNumber: String,
+    title: String,
+    description: String,
+    buttonText: String,
+    isCompleted: Boolean,
+    enabled: Boolean = true,
+    onClick: () -> Unit
+) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1F24)),
