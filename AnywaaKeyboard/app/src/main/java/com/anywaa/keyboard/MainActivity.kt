@@ -227,3 +227,73 @@ private fun SetupStepCard(
     onClick: () -> Unit
 ) {
     Card(         
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E1F24)),
+        shape = RoundedCornerShape(16.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .size(28.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(if (isCompleted) Color(0xFF10B981) else Color(0xFF3B82F6))
+                ) {
+                    Text(stepNumber, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                }
+                Spacer(modifier = Modifier.width(12.dp))
+                Text(title, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Color.White)
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(description, fontSize = 13.sp, color = Color(0xFF9CA3AF))
+            Spacer(modifier = Modifier.height(12.dp))
+            Button(
+                onClick = onClick,
+                enabled = enabled,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (isCompleted) Color(0xFF065F46) else Color(0xFF3B82F6)
+                ),
+                shape = RoundedCornerShape(10.dp),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(buttonText, color = Color.White, fontWeight = FontWeight.SemiBold)
+            }
+        }
+    }
+}
+
+@Composable
+private fun SettingToggleRow(
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onCheckedChange(!checked) },
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+            Text(title, fontSize = 15.sp, fontWeight = FontWeight.Medium, color = Color.White)
+            Text(subtitle, fontSize = 12.sp, color = Color(0xFF9CA3AF))
+        }
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange
+        )
+    }
+}
+
+private fun checkKeyboardEnabled(context: Context): Boolean {
+    val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+    return imm.enabledInputMethodList.any { it.packageName == context.packageName }
+}
+
+private fun checkKeyboardSelected(context: Context): Boolean {
+    val currentIme = Settings.Secure.getString(context.contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)
+    return currentIme?.startsWith("${context.packageName}/") == true
+}
