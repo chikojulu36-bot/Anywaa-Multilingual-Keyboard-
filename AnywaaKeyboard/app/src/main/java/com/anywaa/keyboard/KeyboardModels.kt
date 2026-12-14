@@ -65,3 +65,16 @@ data class KeySpec(
         return resolveText(shiftState)
     }
 }
+
+data class ClipItem(
+    val text: String,
+    val isPinned: Boolean = false
+)
+
+enum class ActivePanel {
+    NONE,
+    CLIPBOARD,
+    EMOJI,
+    AMHARIC_ORDERS,
+    SETTINGS
+}
