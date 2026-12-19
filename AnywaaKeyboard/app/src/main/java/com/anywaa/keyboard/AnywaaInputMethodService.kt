@@ -87,6 +87,11 @@ class AnywaaInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
     override fun onEvaluateInputViewShown(): Boolean = true
 
     override fun onCreateInputView(): View {
+        window.window?.decorView?.apply {
+            setViewTreeLifecycleOwner(this@AnywaaInputMethodService)
+            setViewTreeSavedStateRegistryOwner(this@AnywaaInputMethodService)
+        }
+
         val view = ComposeView(this).apply {
             setViewTreeLifecycleOwner(this@AnywaaInputMethodService)
             setViewTreeSavedStateRegistryOwner(this@AnywaaInputMethodService)
