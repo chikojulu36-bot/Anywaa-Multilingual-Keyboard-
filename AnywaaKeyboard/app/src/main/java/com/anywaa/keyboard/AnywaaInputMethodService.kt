@@ -7,6 +7,8 @@ import android.content.SharedPreferences
 import android.inputmethodservice.InputMethodService
 import android.media.AudioManager
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.text.InputType
 import android.view.HapticFeedbackConstants
 import android.view.KeyEvent
@@ -51,6 +53,8 @@ class AnywaaInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
     private var previousWord = ""
     private val isPrivateInput = mutableStateOf(false)
     private var rootComposeView: ComposeView? = null
+    private val suggestionHandler = Handler(Looper.getMainLooper())
+    private val suggestionRefreshRunnable = Runnable { refreshSuggestionsNow() }
 
     private val prefListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
         activeTheme.value = KeyboardTheme.fromPreference(prefs.theme)
@@ -269,6 +273,11 @@ class AnywaaInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
     }
 
     private fun refreshSuggestions() {
+        suggestionHandler.removeCallbacks(suggestionRefreshRunnable)
+        suggestionHandler.postDelayed(suggestionRefreshRunnable, SUGGESTION_REFRESH_DELAY_MS)
+    }
+
+    private fun refreshSuggestionsNow() {
         if (isPrivateInput.value) {
             currentSuggestions.clear()
             return
@@ -302,6 +311,7 @@ class AnywaaInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
     }
 
     override fun onDestroy() {
+        suggestionHandler.removeCallbacks(suggestionRefreshRunnable)
         prefs.prefs.unregisterOnSharedPreferenceChangeListener(prefListener)
         systemClipboard.removePrimaryClipChangedListener(clipListener)
         if (lifecycleRegistry.currentState == Lifecycle.State.RESUMED) {
@@ -316,6 +326,8 @@ class AnywaaInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
     }
 
     companion object {
+        private const val SUGGESTION_REFRESH_DELAY_MS = 24L
+
         fun normalizeUnicodeForAndroid(text: String): String =
             java.text.Normalizer.normalize(text, java.text.Normalizer.Form.NFC)
     }

@@ -13,6 +13,8 @@ class AnywaaDictionary(private val context: Context? = null) {
     private val userLearned = mutableMapOf<KeyboardLanguage, MutableMap<String, Int>>()
     private val nextWordPatterns =
         mutableMapOf<KeyboardLanguage, MutableMap<String, MutableMap<String, Int>>>()
+    private val suggestionCache =
+        linkedMapOf<String, List<WordSuggestion>>()
 
     init {
         indexedWords[KeyboardLanguage.ANYWAA] = fallbackAnywaaWords.groupBy { it.first().lowercaseChar() }
@@ -32,6 +34,7 @@ class AnywaaDictionary(private val context: Context? = null) {
             KeyboardLanguage.AMHARIC to loadAndIndex("amharic_words.txt", fallbackAmharicWords)
         )
         synchronized(this@AnywaaDictionary) {
+            suggestionCache.clear()
             indexedWords.putAll(loaded)
             KeyboardLanguage.entries.forEach { language ->
                 userLearned[language].orEmpty().keys.forEach { addToIndex(it, language) }
@@ -69,6 +72,8 @@ class AnywaaDictionary(private val context: Context? = null) {
     ): List<WordSuggestion> {
         val cleanPrefix = currentPrefix.trim()
         val isEmpty = cleanPrefix.isEmpty()
+        val cacheKey = "${language.name}|${previousWord.orEmpty()}|$cleanPrefix|$maxResults"
+        suggestionCache[cacheKey]?.let { return it }
 
         if (isEmpty && !previousWord.isNullOrBlank()) {
             val key = previousWord.lowercase()
@@ -77,7 +82,11 @@ class AnywaaDictionary(private val context: Context? = null) {
                 ?.sortedByDescending { it.value }
                 ?.map { WordSuggestion(it.key) }
                 .orEmpty()
-            if (learned.isNotEmpty()) return learned.take(maxResults)
+            if (learned.isNotEmpty()) {
+                val result = learned.take(maxResults)
+                cacheSuggestionResult(cacheKey, result)
+                return result
+            }
 
             val normalizedPrevious = previousWord.lowercase()
             val phraseMap = mapOf(
@@ -87,11 +96,16 @@ class AnywaaDictionary(private val context: Context? = null) {
                 "ሰላም" to "እንዴት"
             )
             phraseMap[normalizedPrevious]?.let {
-                return listOf(WordSuggestion(it))
+                val result = listOf(WordSuggestion(it))
+                cacheSuggestionResult(cacheKey, result)
+                return result
             }
         }
 
-        if (isEmpty) return emptyList()
+        if (isEmpty) {
+            cacheSuggestionResult(cacheKey, emptyList())
+            return emptyList()
+        }
 
         val firstChar = cleanPrefix.first().lowercaseChar()
         val candidates = linkedMapOf<String, KeyboardLanguage>()
@@ -104,7 +118,7 @@ class AnywaaDictionary(private val context: Context? = null) {
         }
 
         val isCapitalized = cleanPrefix.first().isUpperCase()
-        return candidates.entries
+        val result = candidates.entries
             .filter { (word, _) ->
                 word.startsWith(cleanPrefix, ignoreCase = true) &&
                     !word.equals(cleanPrefix, ignoreCase = true)
@@ -121,6 +135,15 @@ class AnywaaDictionary(private val context: Context? = null) {
                 } else word
                 WordSuggestion(displayWord, wordLanguage)
             }
+        cacheSuggestionResult(cacheKey, result)
+        return result
+    }
+
+    private fun cacheSuggestionResult(key: String, result: List<WordSuggestion>) {
+        if (suggestionCache.size >= MAX_SUGGESTION_CACHE_ENTRIES) {
+            suggestionCache.entries.firstOrNull()?.let { suggestionCache.remove(it.key) }
+        }
+        suggestionCache[key] = result
     }
 
     fun findAutoCorrectCandidate(word: String): String? {
@@ -147,6 +170,7 @@ class AnywaaDictionary(private val context: Context? = null) {
     ) {
         val clean = word.trim()
         if (clean.length < 2 || clean.none { it.isLetter() }) return
+        suggestionCache.clear()
         val key = clean.lowercase()
         val learned = userLearned.getOrPut(language) { mutableMapOf() }
         learned[key] = (learned[key] ?: 0) + 1
@@ -246,6 +270,7 @@ class AnywaaDictionary(private val context: Context? = null) {
         private const val LEARNING_PREFERENCES = "anywaa_keyboard_learning"
         private const val MAX_LEARNED_WORDS = 2_000
         private const val MAX_NEXT_WORDS_PER_CONTEXT = 12
+        private const val MAX_SUGGESTION_CACHE_ENTRIES = 512
 
         private val fallbackAnywaaWords = listOf(
             "Anywaa", "Dha", "mathi", "yïï", "køør", "nyilaal", "nyïï",
