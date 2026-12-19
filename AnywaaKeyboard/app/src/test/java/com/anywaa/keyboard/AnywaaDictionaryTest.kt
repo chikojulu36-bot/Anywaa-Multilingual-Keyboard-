@@ -71,4 +71,16 @@ class AnywaaDictionaryTest {
         assertTrue(dict.suggest("hel", KeyboardLanguage.ENGLISH).contains("hello"))
         assertTrue(dict.suggest("ሰ", KeyboardLanguage.AMHARIC).contains("ሰላም"))
     }
+
+    @Test
+    fun amharicOrdersIncludeRegularAndLabializedSeries() {
+        assertEquals(
+            listOf("ሀ", "ሁ", "ሂ", "ሃ", "ሄ", "ህ", "ሆ"),
+            KeyboardLayouts.getAmharicSevenOrders("ሀ")
+        )
+        assertEquals(
+            listOf("ቈ", "ቊ", "ቋ", "ቌ", "ቍ"),
+            KeyboardLayouts.getAmharicSevenOrders("ቈ")
+        )
+    }
 }

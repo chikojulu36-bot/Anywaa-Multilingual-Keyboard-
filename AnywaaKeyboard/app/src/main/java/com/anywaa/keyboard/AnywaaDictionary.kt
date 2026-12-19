@@ -40,18 +40,16 @@ class AnywaaDictionary(private val context: Context? = null) {
     }
 
     private fun loadAndIndex(assetFile: String, fallback: List<String>): Map<Char, List<String>> {
-        val lines = if (context != null) {
+        val lines = context?.let { appContext ->
             runCatching {
-                context.assets.open(assetFile).bufferedReader(Charsets.UTF_8).useLines { seq ->
+                appContext.assets.open(assetFile).bufferedReader(Charsets.UTF_8).useLines { seq ->
                     seq.map { it.trim() }
                         .filter { it.isNotEmpty() && !it.startsWith("#") }
                         .distinct()
                         .toList()
                 }
             }.getOrElse { fallback }
-        } else {
-            fallback
-        }
+        } ?: fallback
         val combined = (fallback + lines).distinct()
         return combined.groupBy { it.first().lowercaseChar() }
     }

@@ -43,6 +43,14 @@ object KeyboardLayouts {
         "ፐ" to listOf("ፐ", "ፑ", "ፒ", "ፓ", "ፔ", "ፕ", "ፖ", "ፗ")
     )
 
+    fun getAmharicSevenOrders(base: String): List<String> =
+        amharicFidelOrders[base] ?: when (base) {
+            "ቈ" -> listOf("ቈ", "ቊ", "ቋ", "ቌ", "ቍ")
+            "ኰ" -> listOf("ኰ", "ኲ", "ኳ", "ኴ", "ኵ")
+            "ጐ" -> listOf("ጐ", "ጒ", "ጓ", "ጔ", "ጕ")
+            else -> listOf(base)
+        }
+
     fun getRows(
         language: KeyboardLanguage,
         layer: KeyboardLayer,
