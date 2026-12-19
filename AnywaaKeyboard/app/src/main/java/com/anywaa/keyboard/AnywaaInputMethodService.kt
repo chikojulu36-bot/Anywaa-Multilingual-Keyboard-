@@ -85,9 +85,6 @@ class AnywaaInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
     }
 
     override fun onCreateInputView(): View {
-        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_START)
-        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
-
         val view = ComposeView(this).apply {
             setViewTreeLifecycleOwner(this@AnywaaInputMethodService)
             setViewTreeSavedStateRegistryOwner(this@AnywaaInputMethodService)
@@ -160,6 +157,12 @@ class AnywaaInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
 
     override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
         super.onStartInputView(info, restarting)
+        if (lifecycleRegistry.currentState == Lifecycle.State.CREATED) {
+            lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_START)
+        }
+        if (lifecycleRegistry.currentState == Lifecycle.State.STARTED) {
+            lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
+        }
         activeTheme.value = KeyboardTheme.fromPreference(prefs.theme)
 
         val inputClass = info?.inputType?.and(InputType.TYPE_MASK_CLASS)
@@ -169,6 +172,16 @@ class AnywaaInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
 
         checkAutoCaps()
         refreshSuggestions()
+    }
+
+    override fun onFinishInputView(finishingInput: Boolean) {
+        if (lifecycleRegistry.currentState == Lifecycle.State.RESUMED) {
+            lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
+        }
+        if (lifecycleRegistry.currentState == Lifecycle.State.STARTED) {
+            lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
+        }
+        super.onFinishInputView(finishingInput)
     }
 
     private fun handleKeyPress(text: String) {
@@ -284,7 +297,14 @@ class AnywaaInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
     override fun onDestroy() {
         prefs.prefs.unregisterOnSharedPreferenceChangeListener(prefListener)
         systemClipboard.removePrimaryClipChangedListener(clipListener)
+        if (lifecycleRegistry.currentState == Lifecycle.State.RESUMED) {
+            lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
+        }
+        if (lifecycleRegistry.currentState == Lifecycle.State.STARTED) {
+            lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
+        }
         lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
+        serviceScope.coroutineContext[kotlinx.coroutines.Job]?.cancel()
         super.onDestroy()
     }
 
