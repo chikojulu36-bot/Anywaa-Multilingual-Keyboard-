@@ -102,7 +102,9 @@ fun KeyboardScreen(
         ) {
             listOf(
                 Triple("⌨", "Keys", ActivePanel.LETTERS),
-                Triple("123", "Symbols", ActivePanel.SYMBOLS),
+                Triple("⌨", "Keys", ActivePanel.LETTERS),
+                Triple("😊", "Emoji", ActivePanel.EMOJI),
+                 Triple("▤", "Clips", ActivePanel.CLIPBOARD)
                 Triple("😊", "Emoji", ActivePanel.EMOJI),
                 Triple("▤", "Clips", ActivePanel.CLIPBOARD)
             ).forEach { (icon, label, panel) ->
