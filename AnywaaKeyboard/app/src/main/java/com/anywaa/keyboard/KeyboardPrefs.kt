@@ -19,7 +19,7 @@ class KeyboardPrefs(context: Context) {
     }
 
     var theme: String
-        get() = prefs.getString("theme", THEME_GREEN) ?: THEME_GREEN
+        get() = prefs.getString("theme", "anywaa_blue") ?: "anywaa_blue"
         set(value) = prefs.edit().putString("theme", value).apply()
 
     var keyFontSizeSp: Float
@@ -39,7 +39,7 @@ class KeyboardPrefs(context: Context) {
         set(value) = prefs.edit().putString("haptic_intensity", value).apply()
 
     var clickSoundEnabled: Boolean
-        get() = prefs.getBoolean("click_sound", false)
+        get() = prefs.getBoolean("click_sound", true)
         set(value) = prefs.edit().putBoolean("click_sound", value).apply()
 
     var soundOnKeypress: Boolean

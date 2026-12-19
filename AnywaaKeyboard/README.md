@@ -33,6 +33,9 @@ A native Kotlin Android keyboard (`InputMethodService`) built for typing **Anywa
 4. Select **release** and click **Create**.
 5. Find your APK at `app/release/app-release.apk`.
 
+### Option C: Build from a Terminal
+From the project folder, run `./gradlew testDebugUnitTest assembleDebug` on Linux/macOS, or `gradlew.bat testDebugUnitTest assembleDebug` on Windows. The installable debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`.
+
 ---
 
 ## 4. Step-by-Step Testing on a Samsung Android Phone (One UI)
@@ -60,4 +63,9 @@ A native Kotlin Android keyboard (`InputMethodService`) built for typing **Anywa
 
 ## 5. Privacy Commitment
 - Requests **zero** permissions in `AndroidManifest.xml` (no internet, no contacts, no storage, no microphone).
-- All key processing runs strictly on your device.
+- All key processing and word prediction run strictly on your device. Words learned for predictions and next-word patterns are stored only in the app's private preferences and are never uploaded. Learning and suggestions are disabled in password and no-personalized-learning fields.
+
+## 6. Bundled Prediction Dictionaries
+- English and Amharic each include 1,000 unique bundled words. Anywaa predictions continue to learn words and next-word patterns from typing on this device.
+- English words are selected from SCOWL U.S. English (small, size 35), release `rel-2026.02.25`. Amharic words are selected from the Ge'ez Frontier Foundation NMSU-Say dictionaries, including nouns, adjectives, adverbs, and verbs.
+- Sources, pinned revisions, attribution, and required license notices are included in [`app/src/main/assets/WORDLISTS-LICENSES.txt`](app/src/main/assets/WORDLISTS-LICENSES.txt).

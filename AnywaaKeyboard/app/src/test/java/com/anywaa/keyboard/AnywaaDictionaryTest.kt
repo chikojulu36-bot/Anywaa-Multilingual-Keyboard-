@@ -46,4 +46,29 @@ class AnywaaDictionaryTest {
             .map { it.word }
         assertEquals("pääc", predicted.first())
     }
+
+    @Test
+    fun userWordsBecomePrefixSuggestionsAndLearnNextWordInAnywaa() {
+        val dict = AnywaaDictionary()
+
+        dict.recordUserWord(
+            word = "akïëc",
+            previousWord = "Dha",
+            language = KeyboardLanguage.ANYWAA
+        )
+
+        assertTrue(dict.suggest("ak", KeyboardLanguage.ANYWAA).contains("akïëc"))
+        assertEquals(
+            "akïëc",
+            dict.suggestWords("", "Dha", KeyboardLanguage.ANYWAA).first().word
+        )
+    }
+
+    @Test
+    fun bundledEnglishAndAmharicWordsAreSuggestedFromPrefixes() {
+        val dict = AnywaaDictionary()
+
+        assertTrue(dict.suggest("hel", KeyboardLanguage.ENGLISH).contains("hello"))
+        assertTrue(dict.suggest("ሰ", KeyboardLanguage.AMHARIC).contains("ሰላም"))
+    }
 }

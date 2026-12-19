@@ -1,0 +1,65 @@
+Bundled English word list
+=========================
+
+The English list is a 1,000-entry selection from SCOWL (Spell Checker Oriented
+Word Lists), U.S. English, size 35 (small), generated from en-wl/wordlist
+release rel-2026.02.25, commit
+7e99edab8e32f9f9ea2b15f249ca8d4d67237410:
+https://github.com/en-wl/wordlist
+
+Copyright 2000-2026 by Kevin Atkinson
+
+Permission to use, copy, modify, distribute, and sell any part of SCOWLv2, or
+word lists created from it, is hereby granted without fee, provided that the
+above copyright notice appears in all copies and that both the above
+copyright notice and this notice appear in supporting documentation. Kevin
+Atkinson makes no representations about the suitability of this database for
+any purpose. It is provided "as is" without express or implied warranty.
+
+SCOWL is derived from many sources, most of which are in the Public Domain.
+Data from the Corpus of Contemporary American English (COCA) was also used.
+
+All data from COCA comes from 3-gram data that is not freely available;
+however, the usage is within the rights given by the NDA that was signed when
+purchasing the data. More information on COCA is available at
+https://www.english-corpora.org/coca/.
+
+The primary source of words for SCOWL comes from 12dicts and ENABLE2K. Both
+are in the Public Domain, but Alan Beale <biljir@pobox.com> deserves special
+credit as he is the author of 12dicts and a major contributor to ENABLE2K. In
+addition, he gave me an incredible amount of feedback and created a number of
+special lists in order to help improve the overall quality of SCOWL.
+
+Some words used come from the UK Advanced Cryptics Dictionary:
+
+  Copyright (c) J Ross Beresford 1993-1999. All Rights Reserved.
+
+  The following restriction is placed on the use of this publication:
+  if The UK Advanced Cryptics Dictionary is used in a software package
+  or redistributed in any form, the copyright notice must be
+  prominently displayed and the text of this document must be included
+  verbatim.
+
+  There are no other restrictions: I would like to see the list
+  distributed as widely as possible.
+
+
+Bundled Amharic word list
+=========================
+
+The Amharic list is a 1,000-entry selection of single-token headwords from
+NMSU-Say Amharic dictionaries maintained by the Ge'ez Frontier Foundation:
+https://github.com/geezorg/data
+
+Source revision: 3904462cff427a8d9991f8fc5d9f9d7aa80023ff
+Source data files: NMSU-Say-Nouns.txt, NMSU-Say-Nouns-Alternatives.txt,
+NMSU-Say-Adjectives.csv, NMSU-Say-Adverbs.csv,
+NMSU-Say-IntransitiveVerbs.csv, and NMSU-Say-TransitiveVerbs.csv.
+
+The source data is licensed under the Creative Commons Attribution-ShareAlike
+4.0 International License (CC BY-SA 4.0):
+https://creativecommons.org/licenses/by-sa/4.0/
+
+The selected and normalized word list is adapted from that source. Ge'ez
+Frontier Foundation is credited as the source; this adaptation is distributed
+under CC BY-SA 4.0.

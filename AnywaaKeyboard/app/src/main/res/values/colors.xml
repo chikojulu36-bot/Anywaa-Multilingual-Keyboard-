@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Signature Anywaa Palette: Green, Red, and White -->
+    <color name="anywaa_navy">#0B1E49</color>
+    <color name="anywaa_blue">#1266EE</color>
+    <color name="anywaa_gold">#FFD60A</color>
     <color name="anywaa_green">#0E7C3A</color>
     <color name="anywaa_green_dark">#095B2A</color>
     <color name="anywaa_green_soft">#E9F5EE</color>
