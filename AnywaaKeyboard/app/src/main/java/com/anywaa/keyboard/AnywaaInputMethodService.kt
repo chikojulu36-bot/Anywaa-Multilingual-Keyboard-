@@ -84,6 +84,8 @@ class AnywaaInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
         systemClipboard.addPrimaryClipChangedListener(clipListener)
     }
 
+    override fun onEvaluateInputViewShown(): Boolean = true
+
     override fun onCreateInputView(): View {
         val view = ComposeView(this).apply {
             setViewTreeLifecycleOwner(this@AnywaaInputMethodService)
