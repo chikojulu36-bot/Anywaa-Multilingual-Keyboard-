@@ -1,6 +1,8 @@
 package com.anywaa.keyboard
 
 import android.content.Context
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.os.Bundle
 import android.provider.Settings
@@ -69,6 +71,43 @@ fun AnywaaHomeScreen() {
     var vibrationEnabled by remember { mutableStateOf(prefs.vibrationEnabled) }
     var soundEnabled by remember { mutableStateOf(prefs.soundOnKeypress) }
     var autoCapsEnabled by remember { mutableStateOf(prefs.autoCaps) }
+    var crashReport by remember { mutableStateOf(readRecentKeyboardCrashReport(context)) }
+
+    crashReport?.let { report ->
+        AlertDialog(
+            onDismissRequest = { crashReport = null },
+            title = { Text("Keyboard crash report") },
+            text = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 320.dp)
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    Text(
+                        "A recent keyboard crash was recorded on this phone. Copy this report and send it to the developer.",
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Text(report, fontSize = 11.sp, color = MaterialTheme.colorScheme.onSurface)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    clipboard.setPrimaryClip(ClipData.newPlainText("Keyboard crash report", report))
+                    crashReport = null
+                }) {
+                    Text("Copy report")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { crashReport = null }) {
+                    Text("Close")
+                }
+            }
+        )
+    }
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
