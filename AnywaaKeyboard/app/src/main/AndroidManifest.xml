@@ -4,6 +4,7 @@
     <!-- Privacy Guarantee: Zero network, storage, or telemetry permissions requested. -->
 
     <application
+        android:name=".AnywaaKeyboardApplication"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"

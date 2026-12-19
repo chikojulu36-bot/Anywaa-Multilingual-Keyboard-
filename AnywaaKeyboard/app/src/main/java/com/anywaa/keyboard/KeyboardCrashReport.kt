@@ -7,6 +7,17 @@ import android.os.Build
 import java.io.IOException
 
 internal fun readRecentKeyboardCrashReport(context: Context): String? {
+    val savedCrashReport = try {
+        context.openFileInput(AnywaaKeyboardApplication.CRASH_REPORT_FILE)
+            .bufferedReader()
+            .use { it.readText() }
+    } catch (_: IOException) {
+        null
+    }
+    if (!savedCrashReport.isNullOrBlank()) {
+        return savedCrashReport.takeLast(MAX_CRASH_TRACE_CHARACTERS)
+    }
+
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
     val activityManager = context.getSystemService(ActivityManager::class.java) ?: return null
     val exitInfo = activityManager.getHistoricalProcessExitReasons(
