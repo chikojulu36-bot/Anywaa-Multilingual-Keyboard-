@@ -1,3 +1,4 @@
+
 package com.anywaa.keyboard
 
 import org.junit.Assert.assertEquals
@@ -58,15 +59,32 @@ class KeyboardLayoutsTest {
     }
 
     @Test
-    fun anywaaLayout_usesQwertyHomeAndBottomRowArrangement() {
+    fun anywaaLayout_usesPermanentNumberRowAndQwertyArrangement() {
         val rows = KeyboardLayouts.getRows(
             language = KeyboardLanguage.ANYWAA,
             layer = KeyboardLayer.LETTERS,
             amharicPageTwo = false,
             enterLabel = "↵"
         )
-        assertEquals(listOf("w", "e", "r", "t", "y", "u", "i", "o", "p"), rows[1].map { it.primary })
-        assertEquals(listOf("a", "d", "g", "j", "k", "l", "'", "-"), rows[2].map { it.primary })
-        assertEquals(listOf("c", "b", "n", "m"), rows[3].filter { it.type == KeyType.CHARACTER }.map { it.primary })
+
+        assertEquals(
+            listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0"),
+            rows[0].map { it.primary }
+        )
+
+        assertEquals(
+            listOf("w", "e", "r", "t", "y", "u", "i", "o", "p"),
+            rows[2].map { it.primary }
+        )
+
+        assertEquals(
+            listOf("a", "d", "g", "j", "k", "l", "'", "-"),
+            rows[3].map { it.primary }
+        )
+
+        assertEquals(
+            listOf("c", "b", "n", "m"),
+            rows[4].filter { it.type == KeyType.CHARACTER }.map { it.primary }
+        )
     }
 }
