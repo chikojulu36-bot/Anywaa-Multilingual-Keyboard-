@@ -336,7 +336,7 @@ private fun ClipboardPanel(
     palette: KeyboardPalette,
     onPaste: (String) -> Unit,
     onTogglePin: (ClipItem) -> Unit
-) {
+) {var clipboardSearch by remember { mutableStateOf("") }
     if (items.isEmpty()) {
         Box(Modifier.fillMaxWidth().height(245.dp), contentAlignment = Alignment.Center) {
             Text("Copied text will appear here", color = palette.secondaryText, fontSize = 14.sp)
