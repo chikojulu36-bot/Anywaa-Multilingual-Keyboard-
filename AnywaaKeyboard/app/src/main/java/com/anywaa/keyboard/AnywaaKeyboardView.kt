@@ -306,7 +306,15 @@ private fun EmojiPanel(palette: KeyboardPalette, onEmojiClick: (String) -> Unit)
             horizontalArrangement = Arrangement.spacedBy(5.dp),
             verticalArrangement = Arrangement.spacedBy(5.dp)
         ) {
-            items(EmojiCatalog.categories[selectedCategory].orEmpty()) { emoji ->
+            items(
+    if (emojiSearch.isBlank()) {
+        EmojiCatalog.categories[selectedCategory].orEmpty()
+    } else {
+        EmojiCatalog.categories.values.flatten()
+            .filter { it.contains(emojiSearch) }
+            .distinct()
+    }
+) { emoji ->
                 Surface(
                     onClick = { onEmojiClick(emoji) },
                     color = palette.keyBackground,
