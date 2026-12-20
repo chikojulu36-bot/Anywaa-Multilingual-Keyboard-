@@ -101,22 +101,19 @@ fun KeyboardScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             listOf(
-                Triple("⌨", "Keys", ActivePanel.LETTERS),
-                Triple("⌨", "Keys", ActivePanel.LETTERS),
-                Triple("😊", "Emoji", ActivePanel.EMOJI),
-                 Triple("▤", "Clips", ActivePanel.CLIPBOARD)
-                Triple("😊", "Emoji", ActivePanel.EMOJI),
-                Triple("▤", "Clips", ActivePanel.CLIPBOARD)
-            ).forEach { (icon, label, panel) ->
-                Surface(
-                    onClick = {
-                        activePanel = if (activePanel == panel && panel != ActivePanel.LETTERS) {
-                            ActivePanel.LETTERS
-                        } else panel
-                    },
-                    color = if (activePanel == panel) palette.accentColor else Color.Transparent,
-                    shape = RoundedCornerShape(10.dp)
-                ) {
+               Triple("⌨", "Keys", ActivePanel.LETTERS),
+               Triple("😊", "Emoji", ActivePanel.EMOJI),
+              Triple("▤", "Clips", ActivePanel.CLIPBOARD)
+).forEach { (icon, label, panel) ->
+    Surface(
+        onClick = {
+            activePanel = if (activePanel == panel && panel != ActivePanel.LETTERS) {
+                ActivePanel.LETTERS
+            } else panel
+        },
+        color = if (activePanel == panel) palette.accentColor else Color.Transparent,
+        shape = RoundedCornerShape(10.dp)
+    ) {
                     Row(
                         modifier = Modifier.padding(horizontal = 9.dp, vertical = 7.dp),
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
