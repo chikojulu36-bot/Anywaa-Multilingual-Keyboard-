@@ -268,11 +268,16 @@ fun KeyboardScreen(
 }
 
 @Composable
-private fun EmojiPanel(palette: KeyboardPalette, onEmojiClick: (String) -> Unit) {
+private fun EmojiPanel(
+    palette: KeyboardPalette,
+    onEmojiClick: (String) -> Unit
+) {
     var selectedCategory by remember { mutableStateOf("Smileys") }
-    var emojiSearch by remember { mutableStateOf("") }
     val categories = EmojiCatalog.categories.keys.toList()
-    Column(Modifier.fillMaxWidth().height(245.dp).padding(horizontal = 8.dp)) {
+
+    Column(
+        Modifier.fillMaxWidth().height(245.dp).padding(horizontal = 8.dp)
+    ) {
         LazyRow(
             modifier = Modifier.fillMaxWidth().height(42.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -281,40 +286,33 @@ private fun EmojiPanel(palette: KeyboardPalette, onEmojiClick: (String) -> Unit)
             items(categories) { category ->
                 Surface(
                     onClick = { selectedCategory = category },
-                    color = if (category == selectedCategory) palette.accentColor else palette.specialKeyBackground,
+                    color = if (category == selectedCategory)
+                        palette.accentColor
+                    else palette.specialKeyBackground,
                     shape = RoundedCornerShape(10.dp)
                 ) {
                     Text(
                         category,
-                        color = if (category == selectedCategory) Color.White else palette.secondaryText,
+                        color = if (category == selectedCategory)
+                            Color.White
+                        else palette.secondaryText,
                         fontSize = 12.sp,
-                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 8.dp)
+                        modifier = Modifier.padding(
+                            horizontal = 11.dp,
+                            vertical = 8.dp
+                        )
                     )
                 }
             }
         }
-                OutlinedTextField(
-            value = emojiSearch,
-            onValueChange = { emojiSearch = it },
-            modifier = Modifier.fillMaxWidth().height(56.dp),
-            singleLine = true,
-            placeholder = { Text("Search emojis") }
-        )
+
         LazyVerticalGrid(
             columns = GridCells.Adaptive(42.dp),
             modifier = Modifier.fillMaxWidth().weight(1f),
             horizontalArrangement = Arrangement.spacedBy(5.dp),
             verticalArrangement = Arrangement.spacedBy(5.dp)
         ) {
-            items(
-    if (emojiSearch.isBlank()) {
-        EmojiCatalog.categories[selectedCategory].orEmpty()
-    } else {
-        EmojiCatalog.categories.values.flatten()
-            .filter { it.contains(emojiSearch) }
-            .distinct()
-    }
-) { emoji ->
+            items(EmojiCatalog.categories[selectedCategory].orEmpty()) { emoji ->
                 Surface(
                     onClick = { onEmojiClick(emoji) },
                     color = palette.keyBackground,
