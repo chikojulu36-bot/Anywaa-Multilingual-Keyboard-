@@ -1,10 +1,10 @@
+
 package com.anywaa.keyboard
 
 object KeyboardLayouts {
 
     /**
      * Full Amharic (Ethiopic Fidel) 7-order map plus labialized forms.
-     * Used both for the top vowel-order strip and long-press alternate popups.
      */
     val amharicFidelOrders: Map<String, List<String>> = mapOf(
         "ሀ" to listOf("ሀ", "ሁ", "ሂ", "ሃ", "ሄ", "ህ", "ሆ"),
@@ -51,6 +51,12 @@ object KeyboardLayouts {
             else -> listOf(base)
         }
 
+    // Permanent compact number row for all three languages.
+    private fun numberRow(): List<KeySpec> =
+        listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0").map {
+            KeySpec(it, it, it)
+        }
+
     fun getRows(
         language: KeyboardLanguage,
         layer: KeyboardLayer,
@@ -60,19 +66,17 @@ object KeyboardLayouts {
         return when (layer) {
             KeyboardLayer.SYMBOLS_1 -> symbolsPageOne(language, enterLabel)
             KeyboardLayer.SYMBOLS_2 -> symbolsPageTwo(language, enterLabel)
-            KeyboardLayer.LETTERS -> when (language) {
-                KeyboardLanguage.ANYWAA -> anywaaRows(enterLabel)
-                KeyboardLanguage.ENGLISH -> englishRows(enterLabel)
-                KeyboardLanguage.AMHARIC -> amharicRows(amharicPageTwo, enterLabel)
+            KeyboardLayer.LETTERS -> {
+                val letterRows = when (language) {
+                    KeyboardLanguage.ANYWAA -> anywaaRows(enterLabel)
+                    KeyboardLanguage.ENGLISH -> englishRows(enterLabel)
+                    KeyboardLanguage.AMHARIC -> amharicRows(amharicPageTwo, enterLabel)
+                }
+                listOf(numberRow()) + letterRows
             }
         }
     }
 
-    /**
-     * Anywaa (Dha Anywaa) Keyboard Layout
-     * Includes all 29 letters and combinations:
-     * a, ä, b, c, d, dh, e, ë, g, i, ï, j, k, l, m, n, ng, nh, ny, o, ö, ø, p, r, t, th, u, w, y
-     */
     private fun anywaaRows(enterLabel: String): List<List<KeySpec>> {
         val row1Special = listOf(
             KeySpec("ä", "Ä", "Ä", type = KeyType.SPECIAL_ANYWAA, longPressOptions = listOf("ä", "Ä", "á", "à", "â")),
