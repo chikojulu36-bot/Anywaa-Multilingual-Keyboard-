@@ -270,6 +270,7 @@ fun KeyboardScreen(
 @Composable
 private fun EmojiPanel(palette: KeyboardPalette, onEmojiClick: (String) -> Unit) {
     var selectedCategory by remember { mutableStateOf("Smileys") }
+    var emojiSearch by remember { mutableStateOf("") }
     val categories = EmojiCatalog.categories.keys.toList()
     Column(Modifier.fillMaxWidth().height(245.dp).padding(horizontal = 8.dp)) {
         LazyRow(
