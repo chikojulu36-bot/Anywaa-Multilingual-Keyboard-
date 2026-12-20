@@ -1,3 +1,4 @@
+
 package com.anywaa.keyboard
 
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -90,42 +91,52 @@ fun KeyboardScreen(
             .fillMaxWidth()
             .background(palette.keyboardBackground)
             .navigationBarsPadding()
-            .padding(bottom = 5.dp)
+            .padding(bottom = 3.dp)
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(46.dp)
+                .height(44.dp)
                 .background(palette.barBackground)
-                .padding(horizontal = 8.dp, vertical = 5.dp),
+                .padding(horizontal = 8.dp, vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             listOf(
-               Triple("⌨", "Keys", ActivePanel.LETTERS),
-               Triple("😊", "Emoji", ActivePanel.EMOJI),
-              Triple("▤", "Clips", ActivePanel.CLIPBOARD)
-).forEach { (icon, label, panel) ->
-    Surface(
-        onClick = {
-            activePanel = if (activePanel == panel && panel != ActivePanel.LETTERS) {
-                ActivePanel.LETTERS
-            } else panel
-        },
-        color = if (activePanel == panel) palette.accentColor else Color.Transparent,
-        shape = RoundedCornerShape(10.dp)
-    ) {
+                Triple("⌨", "Keys", ActivePanel.LETTERS),
+                Triple("😊", "Emoji", ActivePanel.EMOJI),
+                Triple("▤", "Clips", ActivePanel.CLIPBOARD)
+            ).forEach { (icon, label, panel) ->
+                Surface(
+                    onClick = {
+                        activePanel = if (activePanel == panel && panel != ActivePanel.LETTERS) {
+                            ActivePanel.LETTERS
+                        } else panel
+                    },
+                    color = if (activePanel == panel) palette.accentColor else Color.Transparent,
+                    shape = RoundedCornerShape(10.dp)
+                ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 7.dp),
+                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp),
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(icon, color = if (activePanel == panel) Color.White else palette.secondaryText, fontSize = 14.sp)
-                        Text(label, color = if (activePanel == panel) Color.White else palette.secondaryText, fontSize = 11.sp)
+                        Text(
+                            icon,
+                            color = if (activePanel == panel) Color.White else palette.secondaryText,
+                            fontSize = 14.sp
+                        )
+                        Text(
+                            label,
+                            color = if (activePanel == panel) Color.White else palette.secondaryText,
+                            fontSize = 11.sp
+                        )
                     }
                 }
             }
+
             Spacer(Modifier.weight(1f))
+
             Surface(
                 onClick = onCycleLanguage,
                 color = palette.specialKeyBackground,
@@ -136,21 +147,25 @@ fun KeyboardScreen(
                     color = palette.keyText,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 7.dp)
                 )
             }
         }
 
         if (activePanel == ActivePanel.LETTERS && suggestions.isNotEmpty()) {
             Row(
-                modifier = Modifier.fillMaxWidth().height(40.dp).padding(horizontal = 8.dp, vertical = 3.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(36.dp)
+                    .padding(horizontal = 8.dp, vertical = 2.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 suggestions.take(3).forEachIndexed { index, word ->
                     Surface(
                         onClick = { onSuggestionClick(word) },
-                        color = if (index == 0) palette.accentColor.copy(alpha = 0.22f) else palette.barBackground,
-                        shape = RoundedCornerShape(10.dp),
+                        color = if (index == 0) palette.accentColor.copy(alpha = 0.22f)
+                        else palette.barBackground,
+                        shape = RoundedCornerShape(9.dp),
                         modifier = Modifier.weight(1f).fillMaxHeight()
                     ) {
                         Box(contentAlignment = Alignment.Center) {
@@ -167,17 +182,25 @@ fun KeyboardScreen(
                 }
             }
         } else {
-            Spacer(Modifier.height(3.dp))
+            Spacer(Modifier.height(2.dp))
         }
 
         when (activePanel) {
             ActivePanel.EMOJI -> EmojiPanel(palette, onKeyPress)
-            ActivePanel.CLIPBOARD -> ClipboardPanel(clipboardItems, palette, onKeyPress, onTogglePinClip)
+
+            ActivePanel.CLIPBOARD -> ClipboardPanel(
+                clipboardItems,
+                palette,
+                onKeyPress,
+                onTogglePinClip
+            )
+
             ActivePanel.SYMBOLS -> {
                 KeyboardRows(
                     rows = KeyboardLayouts.getRows(
                         language,
-                        if (symbolsPage == 0) KeyboardLayer.SYMBOLS_1 else KeyboardLayer.SYMBOLS_2,
+                        if (symbolsPage == 0) KeyboardLayer.SYMBOLS_1
+                        else KeyboardLayer.SYMBOLS_2,
                         amharicPage,
                         "↵"
                     ),
@@ -187,7 +210,8 @@ fun KeyboardScreen(
                     onKey = { key ->
                         when (key.type) {
                             KeyType.SYMBOLS_TOGGLE -> activePanel = ActivePanel.LETTERS
-                            KeyType.CHARACTER, KeyType.SPECIAL_ANYWAA -> onKeyPress(key.resolveText(shiftState))
+                            KeyType.CHARACTER, KeyType.SPECIAL_ANYWAA ->
+                                onKeyPress(key.resolveText(shiftState))
                             KeyType.SHIFT -> {
                                 if (key.labelOverride == "=\\<" || key.labelOverride == "123") {
                                     symbolsPage = 1 - symbolsPage
@@ -204,12 +228,17 @@ fun KeyboardScreen(
                     onCursorMove = onCursorMove
                 )
             }
+
             ActivePanel.LETTERS, ActivePanel.NONE -> {
                 if (language == KeyboardLanguage.AMHARIC && selectedAmharicBase != null) {
                     val orders = KeyboardLayouts.getAmharicSevenOrders(selectedAmharicBase!!)
+
                     LazyRow(
-                        modifier = Modifier.fillMaxWidth().height(47.dp).padding(horizontal = 8.dp, vertical = 3.dp),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(43.dp)
+                            .padding(horizontal = 8.dp, vertical = 2.dp),
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
                         items(orders) { character ->
                             Surface(
@@ -218,22 +247,29 @@ fun KeyboardScreen(
                                     selectedAmharicBase = null
                                 },
                                 color = palette.accentColor,
-                                shape = RoundedCornerShape(10.dp),
-                                modifier = Modifier.size(40.dp)
+                                shape = RoundedCornerShape(9.dp),
+                                modifier = Modifier.size(38.dp)
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
-                                    Text(character, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                                    Text(
+                                        character,
+                                        color = Color.White,
+                                        fontSize = 18.sp,
+                                        fontWeight = FontWeight.Bold
+                                    )
                                 }
                             }
                         }
                     }
                 }
+
                 val rows = KeyboardLayouts.getRows(
                     language,
                     KeyboardLayer.LETTERS,
                     amharicPage,
                     "↵"
                 )
+
                 KeyboardRows(
                     rows = rows,
                     language = language,
@@ -247,7 +283,9 @@ fun KeyboardScreen(
                             }
                             KeyType.CHARACTER, KeyType.SPECIAL_ANYWAA -> {
                                 val text = key.resolveText(shiftState)
-                                if (language == KeyboardLanguage.AMHARIC) selectedAmharicBase = text
+                                if (language == KeyboardLanguage.AMHARIC) {
+                                    selectedAmharicBase = text
+                                }
                                 onKeyPress(text)
                             }
                             KeyType.SHIFT -> onShiftTap()
@@ -262,6 +300,7 @@ fun KeyboardScreen(
                     onCursorMove = onCursorMove
                 )
             }
+
             else -> Unit
         }
     }
@@ -297,10 +336,7 @@ private fun EmojiPanel(
                             Color.White
                         else palette.secondaryText,
                         fontSize = 12.sp,
-                        modifier = Modifier.padding(
-                            horizontal = 11.dp,
-                            vertical = 8.dp
-                        )
+                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 8.dp)
                     )
                 }
             }
@@ -423,42 +459,63 @@ private fun KeyboardRows(
     onCursorMove: (Int) -> Unit
 ) {
     Column(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 3.dp),
-        verticalArrangement = Arrangement.spacedBy(7.dp)
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 5.dp, vertical = 2.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         rows.forEach { row ->
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 row.forEach { key ->
-                    val isSpecial = key.type !in listOf(KeyType.CHARACTER, KeyType.SPECIAL_ANYWAA)
+                    val isSpecial = key.type !in listOf(
+                        KeyType.CHARACTER,
+                        KeyType.SPECIAL_ANYWAA
+                    )
+
                     val background = when {
                         key.type == KeyType.ENTER -> palette.accentColor
-                        key.type == KeyType.SHIFT && shiftState != ShiftState.OFF -> Color(0xFF18834A)
-                        key.type == KeyType.SYMBOLS_TOGGLE || key.type == KeyType.LANGUAGE_SWITCH -> palette.accentColor.copy(alpha = 0.3f)
+                        key.type == KeyType.SHIFT && shiftState != ShiftState.OFF ->
+                            Color(0xFF18834A)
+                        key.type == KeyType.SYMBOLS_TOGGLE ||
+                            key.type == KeyType.LANGUAGE_SWITCH ->
+                            palette.accentColor.copy(alpha = 0.3f)
                         isSpecial -> palette.specialKeyBackground
                         else -> palette.keyBackground
                     }
-                    val contentColor = if (key.type == KeyType.ENTER ||
-                        (key.type == KeyType.SHIFT && shiftState != ShiftState.OFF)
-                    ) Color.White else palette.keyText
-                    val display = if (key.type == KeyType.SPACE) language.spaceLabel else key.resolveDisplayLabel(shiftState)
+
+                    val contentColor =
+                        if (key.type == KeyType.ENTER ||
+                            (key.type == KeyType.SHIFT && shiftState != ShiftState.OFF)
+                        ) Color.White else palette.keyText
+
+                    val display =
+                        if (key.type == KeyType.SPACE) language.spaceLabel
+                        else key.resolveDisplayLabel(shiftState)
 
                     Surface(
                         modifier = Modifier
                             .weight(key.weight)
-                            .height(48.dp)
+                            .height(42.dp)
                             .combinedClickable(
                                 onClick = { onKey(key) },
-                                onDoubleClick = { if (key.type == KeyType.SHIFT) onShiftDoubleTap() },
+                                onDoubleClick = {
+                                    if (key.type == KeyType.SHIFT) onShiftDoubleTap()
+                                },
                                 onLongClick = {
-                                    if (key.type == KeyType.SPACE) onCursorMove(1)
-                                    else key.longPressOptions.firstOrNull()?.let { onKeyPressForLongPress(key, it, onKey) }
+                                    if (key.type == KeyType.SPACE) {
+                                        onCursorMove(1)
+                                    } else {
+                                        key.longPressOptions.firstOrNull()?.let {
+                                            onKeyPressForLongPress(key, it, onKey)
+                                        }
+                                    }
                                 }
                             ),
                         color = background,
-                        shape = RoundedCornerShape(11.dp),
+                        shape = RoundedCornerShape(10.dp),
                         shadowElevation = if (isSpecial) 0.dp else 2.dp
                     ) {
                         Box(contentAlignment = Alignment.Center) {
@@ -467,10 +524,13 @@ private fun KeyboardRows(
                                 color = contentColor,
                                 fontSize = when (key.type) {
                                     KeyType.SPACE -> 12.sp
-                                    KeyType.LANGUAGE_SWITCH, KeyType.SYMBOLS_TOGGLE -> 14.sp
+                                    KeyType.LANGUAGE_SWITCH,
+                                    KeyType.SYMBOLS_TOGGLE -> 14.sp
                                     else -> 17.sp
                                 },
-                                fontWeight = if (isSpecial) FontWeight.SemiBold else FontWeight.Medium,
+                                fontWeight = if (isSpecial)
+                                    FontWeight.SemiBold
+                                else FontWeight.Medium,
                                 textAlign = TextAlign.Center,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
@@ -483,6 +543,17 @@ private fun KeyboardRows(
     }
 }
 
-private fun onKeyPressForLongPress(key: KeySpec, selected: String, onKey: (KeySpec) -> Unit) {
-    onKey(key.copy(primary = selected, shifted = selected, capsLock = selected, type = KeyType.CHARACTER))
+private fun onKeyPressForLongPress(
+    key: KeySpec,
+    selected: String,
+    onKey: (KeySpec) -> Unit
+) {
+    onKey(
+        key.copy(
+            primary = selected,
+            shifted = selected,
+            capsLock = selected,
+            type = KeyType.CHARACTER
+        )
+    )
 }
