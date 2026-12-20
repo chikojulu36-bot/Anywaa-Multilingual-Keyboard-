@@ -293,6 +293,13 @@ private fun EmojiPanel(palette: KeyboardPalette, onEmojiClick: (String) -> Unit)
                 }
             }
         }
+                OutlinedTextField(
+            value = emojiSearch,
+            onValueChange = { emojiSearch = it },
+            modifier = Modifier.fillMaxWidth().height(56.dp),
+            singleLine = true,
+            placeholder = { Text("Search emojis") }
+        )
         LazyVerticalGrid(
             columns = GridCells.Adaptive(42.dp),
             modifier = Modifier.fillMaxWidth().weight(1f),
