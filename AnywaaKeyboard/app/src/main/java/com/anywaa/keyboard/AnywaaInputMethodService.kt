@@ -28,13 +28,17 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 
-class AnywaaInputMethodService : InputMethodService(), LifecycleOwner, SavedStateRegistryOwner {
+class AnywaaInputMethodService :
+    InputMethodService(),
+    LifecycleOwner,
+    SavedStateRegistryOwner {
 
     private val lifecycleRegistry = LifecycleRegistry(this)
-    private val savedStateRegistryController = SavedStateRegistryController.create(this)
+    private val savedStateRegistryController =
+        SavedStateRegistryController.create(this)
 
     override val lifecycle: Lifecycle
         get() = lifecycleRegistry
@@ -42,7 +46,8 @@ class AnywaaInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
     override val savedStateRegistry: SavedStateRegistry
         get() = savedStateRegistryController.savedStateRegistry
 
-    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private val serviceScope =
+        CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
     private lateinit var prefs: KeyboardPrefs
     private lateinit var dictionary: AnywaaDictionary
@@ -59,6 +64,7 @@ class AnywaaInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
     val currentLanguage = mutableStateOf(KeyboardLanguage.ANYWAA)
     val shiftState = mutableStateOf(ShiftState.ON)
     val forceSymbolsPanel = mutableStateOf(false)
+
     val currentSuggestions = mutableStateListOf<String>()
     val clipboardHistory = mutableStateListOf<ClipItem>()
 
@@ -82,6 +88,7 @@ class AnywaaInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
             if (!isBackspaceRepeating) return
 
             deleteCharacter()
+
             suggestionHandler.postDelayed(
                 this,
                 BACKSPACE_REPEAT_INTERVAL_MS
@@ -91,7 +98,8 @@ class AnywaaInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
 
     private val prefListener =
         SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
-            activeTheme.value = KeyboardTheme.fromPreference(prefs.theme)
+            activeTheme.value =
+                KeyboardTheme.fromPreference(prefs.theme)
         }
 
     private val clipListener =
@@ -110,7 +118,9 @@ class AnywaaInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
 
                     if (clipboardHistory.size > 15) {
                         val unpinnedIndex =
-                            clipboardHistory.indexOfLast { !it.isPinned }
+                            clipboardHistory.indexOfLast {
+                                !it.isPinned
+                            }
 
                         if (unpinnedIndex != -1) {
                             clipboardHistory.removeAt(unpinnedIndex)
@@ -124,13 +134,19 @@ class AnywaaInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
         super.onCreate()
 
         savedStateRegistryController.performRestore(null)
-        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_CREATE)
+
+        lifecycleRegistry.handleLifecycleEvent(
+            Lifecycle.Event.ON_CREATE
+        )
 
         prefs = KeyboardPrefs(this)
 
-        activeTheme.value = KeyboardTheme.fromPreference(prefs.theme)
+        activeTheme.value =
+            KeyboardTheme.fromPreference(prefs.theme)
 
-        prefs.prefs.registerOnSharedPreferenceChangeListener(prefListener)
+        prefs.prefs.registerOnSharedPreferenceChangeListener(
+            prefListener
+        )
 
         dictionary = AnywaaDictionary(this)
 
@@ -138,20 +154,32 @@ class AnywaaInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
             dictionary.initialize()
         }
 
-        systemClipboard.addPrimaryClipChangedListener(clipListener)
+        systemClipboard.addPrimaryClipChangedListener(
+            clipListener
+        )
     }
 
     override fun onEvaluateInputViewShown(): Boolean = true
 
     override fun onCreateInputView(): View {
         window.window?.decorView?.apply {
-            setViewTreeLifecycleOwner(this@AnywaaInputMethodService)
-            setViewTreeSavedStateRegistryOwner(this@AnywaaInputMethodService)
+            setViewTreeLifecycleOwner(
+                this@AnywaaInputMethodService
+            )
+
+            setViewTreeSavedStateRegistryOwner(
+                this@AnywaaInputMethodService
+            )
         }
 
         val view = ComposeView(this).apply {
-            setViewTreeLifecycleOwner(this@AnywaaInputMethodService)
-            setViewTreeSavedStateRegistryOwner(this@AnywaaInputMethodService)
+            setViewTreeLifecycleOwner(
+                this@AnywaaInputMethodService
+            )
+
+            setViewTreeSavedStateRegistryOwner(
+                this@AnywaaInputMethodService
+            )
 
             setContent {
                 KeyboardScreen(
@@ -160,6 +188,7 @@ class AnywaaInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
                     shiftState = shiftState.value,
                     forceSymbolsPanel = forceSymbolsPanel.value,
                     suggestions = currentSuggestions,
+
                     clipboardItems = if (isPrivateInput.value) {
                         emptyList()
                     } else {
@@ -189,11 +218,14 @@ class AnywaaInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
                     onShiftTap = {
                         triggerFeedback()
 
-                        shiftState.value = when (shiftState.value) {
-                            ShiftState.OFF -> ShiftState.ON
-                            ShiftState.ON, ShiftState.CAPS_LOCK ->
-                                ShiftState.OFF
-                        }
+                        shiftState.value =
+                            when (shiftState.value) {
+                                ShiftState.OFF -> ShiftState.ON
+
+                                ShiftState.ON,
+                                ShiftState.CAPS_LOCK ->
+                                    ShiftState.OFF
+                            }
                     },
 
                     onShiftDoubleTap = {
@@ -216,6 +248,9 @@ class AnywaaInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
                                     KeyboardLanguage.ANYWAA
                             }
 
+                        currentPrefix = ""
+                        currentSuggestions.clear()
+
                         refreshSuggestions()
                     },
 
@@ -228,11 +263,14 @@ class AnywaaInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
                     },
 
                     onTogglePinClip = { item ->
-                        val index = clipboardHistory.indexOf(item)
+                        val index =
+                            clipboardHistory.indexOf(item)
 
                         if (index != -1) {
                             clipboardHistory[index] =
-                                item.copy(isPinned = !item.isPinned)
+                                item.copy(
+                                    isPinned = !item.isPinned
+                                )
                         }
                     }
                 )
@@ -240,25 +278,38 @@ class AnywaaInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
         }
 
         rootComposeView = view
+
         return view
     }
 
-    override fun onStartInput(info: EditorInfo?, restarting: Boolean) {
+    override fun onStartInput(
+        info: EditorInfo?,
+        restarting: Boolean
+    ) {
         super.onStartInput(info, restarting)
 
         val inputType = info?.inputType ?: InputType.TYPE_NULL
-        val inputClass = inputType and InputType.TYPE_MASK_CLASS
-        val variation = inputType and InputType.TYPE_MASK_VARIATION
+
+        val inputClass =
+            inputType and InputType.TYPE_MASK_CLASS
+
+        val variation =
+            inputType and InputType.TYPE_MASK_VARIATION
 
         val isPassword =
-            (inputClass == InputType.TYPE_CLASS_TEXT &&
-                variation in setOf(
-                    InputType.TYPE_TEXT_VARIATION_PASSWORD,
-                    InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD,
-                    InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD
-                )) ||
-            (inputClass == InputType.TYPE_CLASS_NUMBER &&
-                variation == InputType.TYPE_NUMBER_VARIATION_PASSWORD)
+            (
+                inputClass == InputType.TYPE_CLASS_TEXT &&
+                    variation in setOf(
+                        InputType.TYPE_TEXT_VARIATION_PASSWORD,
+                        InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD,
+                        InputType.TYPE_TEXT_VARIATION_WEB_PASSWORD
+                    )
+                ) ||
+                (
+                    inputClass == InputType.TYPE_CLASS_NUMBER &&
+                        variation ==
+                        InputType.TYPE_NUMBER_VARIATION_PASSWORD
+                    )
 
         val disablesPersonalizedLearning =
             Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
@@ -268,25 +319,44 @@ class AnywaaInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
         isPrivateInput.value =
             isPassword || disablesPersonalizedLearning
 
+        // Clear old word state when a new input field starts.
+        currentPrefix = ""
+        previousWord = ""
+        currentSuggestions.clear()
+
+        suggestionHandler.removeCallbacks(
+            suggestionRefreshRunnable
+        )
+
         if (isPrivateInput.value) {
-            currentPrefix = ""
-            previousWord = ""
             currentSuggestions.clear()
         }
     }
 
-    override fun onStartInputView(info: EditorInfo?, restarting: Boolean) {
+    override fun onStartInputView(
+        info: EditorInfo?,
+        restarting: Boolean
+    ) {
         super.onStartInputView(info, restarting)
 
-        if (lifecycleRegistry.currentState == Lifecycle.State.CREATED) {
-            lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_START)
+        if (lifecycleRegistry.currentState ==
+            Lifecycle.State.CREATED
+        ) {
+            lifecycleRegistry.handleLifecycleEvent(
+                Lifecycle.Event.ON_START
+            )
         }
 
-        if (lifecycleRegistry.currentState == Lifecycle.State.STARTED) {
-            lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
+        if (lifecycleRegistry.currentState ==
+            Lifecycle.State.STARTED
+        ) {
+            lifecycleRegistry.handleLifecycleEvent(
+                Lifecycle.Event.ON_RESUME
+            )
         }
 
-        activeTheme.value = KeyboardTheme.fromPreference(prefs.theme)
+        activeTheme.value =
+            KeyboardTheme.fromPreference(prefs.theme)
 
         val inputClass =
             info?.inputType?.and(InputType.TYPE_MASK_CLASS)
@@ -300,44 +370,103 @@ class AnywaaInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
         refreshSuggestions()
     }
 
+    override fun onUpdateSelection(
+        oldSelStart: Int,
+        oldSelEnd: Int,
+        newSelStart: Int,
+        newSelEnd: Int,
+        candidatesStart: Int,
+        candidatesEnd: Int
+    ) {
+        super.onUpdateSelection(
+            oldSelStart,
+            oldSelEnd,
+            newSelStart,
+            newSelEnd,
+            candidatesStart,
+            candidatesEnd
+        )
+
+        if (oldSelStart != newSelStart ||
+            oldSelEnd != newSelEnd
+        ) {
+            refreshSuggestions()
+            checkAutoCaps()
+        }
+    }
+
     override fun onFinishInputView(finishingInput: Boolean) {
         stopBackspaceRepeat()
 
-        if (lifecycleRegistry.currentState == Lifecycle.State.RESUMED) {
-            lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
+        suggestionHandler.removeCallbacks(
+            suggestionRefreshRunnable
+        )
+
+        if (lifecycleRegistry.currentState ==
+            Lifecycle.State.RESUMED
+        ) {
+            lifecycleRegistry.handleLifecycleEvent(
+                Lifecycle.Event.ON_PAUSE
+            )
         }
 
-        if (lifecycleRegistry.currentState == Lifecycle.State.STARTED) {
-            lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
+        if (lifecycleRegistry.currentState ==
+            Lifecycle.State.STARTED
+        ) {
+            lifecycleRegistry.handleLifecycleEvent(
+                Lifecycle.Event.ON_STOP
+            )
         }
 
         super.onFinishInputView(finishingInput)
     }
 
     private fun handleKeyPress(text: String) {
+        if (text.isEmpty()) return
+
         triggerFeedback()
 
         val ic = currentInputConnection ?: return
 
+        val beforeCursor = ic.getTextBeforeCursor(64, 0)
+            ?.toString()
+            .orEmpty()
+
+        val wordBefore = beforeCursor
+            .takeLastWhile { it.isLetter() }
+
+        val contextWord = beforeCursor
+            .dropLast(wordBefore.length)
+            .trimEnd()
+            .takeLastWhile { it.isLetter() }
+
         ic.commitText(text, 1)
 
-        if (text.isNotEmpty() && text.all { !it.isLetterOrDigit() }) {
-            if (!isPrivateInput.value && currentPrefix.isNotBlank()) {
+        val isSeparator =
+            text.all { !it.isLetterOrDigit() }
+
+        if (isSeparator) {
+            if (!isPrivateInput.value &&
+                wordBefore.isNotBlank()
+            ) {
                 dictionary.recordUserWord(
-                    currentPrefix,
-                    previousWord,
+                    wordBefore,
+                    contextWord,
                     currentLanguage.value
                 )
 
-                previousWord = currentPrefix
+                previousWord = wordBefore
             }
 
             currentPrefix = ""
+
             checkAutoCaps()
             refreshSuggestions()
+
         } else {
             if (shiftState.value == ShiftState.ON &&
-                currentLanguage.value != KeyboardLanguage.AMHARIC
+                currentLanguage.value !=
+                KeyboardLanguage.AMHARIC
             ) {
                 shiftState.value = ShiftState.OFF
             }
@@ -367,11 +496,12 @@ class AnywaaInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
 
         isBackspaceRepeating = true
 
-        // Delete the first character immediately.
+        // Delete immediately when long press begins.
         handleBackspace()
 
-        // Continue deleting while the key is held.
-        suggestionHandler.removeCallbacks(backspaceRepeatRunnable)
+        suggestionHandler.removeCallbacks(
+            backspaceRepeatRunnable
+        )
 
         suggestionHandler.postDelayed(
             backspaceRepeatRunnable,
@@ -381,7 +511,10 @@ class AnywaaInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
 
     private fun stopBackspaceRepeat() {
         isBackspaceRepeating = false
-        suggestionHandler.removeCallbacks(backspaceRepeatRunnable)
+
+        suggestionHandler.removeCallbacks(
+            backspaceRepeatRunnable
+        )
     }
 
     private fun handleEnter() {
@@ -389,25 +522,76 @@ class AnywaaInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
 
         val ic = currentInputConnection ?: return
 
-        ic.sendKeyEvent(
-            KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_ENTER)
-        )
+        val beforeCursor = ic.getTextBeforeCursor(64, 0)
+            ?.toString()
+            .orEmpty()
 
-        ic.sendKeyEvent(
-            KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_ENTER)
-        )
+        val wordBefore = beforeCursor
+            .takeLastWhile { it.isLetter() }
 
-        if (!isPrivateInput.value && currentPrefix.isNotBlank()) {
+        val contextWord = beforeCursor
+            .dropLast(wordBefore.length)
+            .trimEnd()
+            .takeLastWhile { it.isLetter() }
+
+        if (!isPrivateInput.value &&
+            wordBefore.isNotBlank()
+        ) {
             dictionary.recordUserWord(
-                currentPrefix,
-                previousWord,
+                wordBefore,
+                contextWord,
                 currentLanguage.value
+            )
+
+            previousWord = wordBefore
+        }
+
+        val info = currentInputEditorInfo
+
+        val action =
+            (info?.imeOptions ?: 0) and
+                EditorInfo.IME_MASK_ACTION
+
+        val hasNoEnterAction =
+            ((info?.imeOptions ?: 0) and
+                EditorInfo.IME_FLAG_NO_ENTER_ACTION) != 0
+
+        var actionHandled = false
+
+        if (!hasNoEnterAction) {
+            if (action != EditorInfo.IME_ACTION_NONE &&
+                action != EditorInfo.IME_ACTION_UNSPECIFIED
+            ) {
+                actionHandled = ic.performEditorAction(action)
+            } else if (info?.actionLabel != null &&
+                info.actionId != 0
+            ) {
+                actionHandled =
+                    ic.performEditorAction(info.actionId)
+            }
+        }
+
+        if (!actionHandled) {
+            ic.sendKeyEvent(
+                KeyEvent(
+                    KeyEvent.ACTION_DOWN,
+                    KeyEvent.KEYCODE_ENTER
+                )
+            )
+
+            ic.sendKeyEvent(
+                KeyEvent(
+                    KeyEvent.ACTION_UP,
+                    KeyEvent.KEYCODE_ENTER
+                )
             )
         }
 
         currentPrefix = ""
         currentSuggestions.clear()
+
         checkAutoCaps()
+        refreshSuggestions()
     }
 
     private fun acceptSuggestion(word: String) {
@@ -417,12 +601,31 @@ class AnywaaInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
 
         ic.beginBatchEdit()
 
-        if (currentPrefix.isNotEmpty()) {
-            ic.deleteSurroundingText(currentPrefix.length, 0)
-        }
+        try {
+            if (currentPrefix.isNotEmpty()) {
+                val codePointCount =
+                    currentPrefix.codePointCount(
+                        0,
+                        currentPrefix.length
+                    )
 
-        ic.commitText("$word ", 1)
-        ic.endBatchEdit()
+                if (!ic.deleteSurroundingTextInCodePoints(
+                        codePointCount,
+                        0
+                    )
+                ) {
+                    ic.deleteSurroundingText(
+                        currentPrefix.length,
+                        0
+                    )
+                }
+            }
+
+            ic.commitText("$word ", 1)
+
+        } finally {
+            ic.endBatchEdit()
+        }
 
         if (!isPrivateInput.value) {
             dictionary.recordUserWord(
@@ -449,14 +652,23 @@ class AnywaaInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
                 KeyEvent.KEYCODE_DPAD_LEFT
             }
 
-        ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, keyCode))
-        ic.sendKeyEvent(KeyEvent(KeyEvent.ACTION_UP, keyCode))
+        ic.sendKeyEvent(
+            KeyEvent(KeyEvent.ACTION_DOWN, keyCode)
+        )
+
+        ic.sendKeyEvent(
+            KeyEvent(KeyEvent.ACTION_UP, keyCode)
+        )
+
+        refreshSuggestions()
     }
 
     private fun checkAutoCaps() {
         if (shiftState.value == ShiftState.CAPS_LOCK) return
         if (!prefs.autoCapitalize) return
-        if (currentLanguage.value == KeyboardLanguage.AMHARIC) return
+        if (currentLanguage.value ==
+            KeyboardLanguage.AMHARIC
+        ) return
 
         val ic = currentInputConnection ?: return
 
@@ -472,11 +684,17 @@ class AnywaaInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
             before.endsWith("\n")
 
         shiftState.value =
-            if (shouldCap) ShiftState.ON else ShiftState.OFF
+            if (shouldCap) {
+                ShiftState.ON
+            } else {
+                ShiftState.OFF
+            }
     }
 
     private fun refreshSuggestions() {
-        suggestionHandler.removeCallbacks(suggestionRefreshRunnable)
+        suggestionHandler.removeCallbacks(
+            suggestionRefreshRunnable
+        )
 
         suggestionHandler.postDelayed(
             suggestionRefreshRunnable,
@@ -486,6 +704,7 @@ class AnywaaInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
 
     private fun refreshSuggestionsNow() {
         if (isPrivateInput.value) {
+            currentPrefix = ""
             currentSuggestions.clear()
             return
         }
@@ -496,9 +715,10 @@ class AnywaaInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
             ?.toString()
             .orEmpty()
 
-        val activeWord = beforeCursor.takeLastWhile { char ->
-            char.isLetter()
-        }
+        val activeWord = beforeCursor
+            .takeLastWhile { char ->
+                char.isLetter()
+            }
 
         val textBeforeActiveWord =
             if (activeWord.isEmpty()) {
@@ -507,8 +727,9 @@ class AnywaaInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
                 beforeCursor.dropLast(activeWord.length)
             }
 
-        previousWord =
-            textBeforeActiveWord.trimEnd().takeLastWhile { it.isLetter() }
+        previousWord = textBeforeActiveWord
+            .trimEnd()
+            .takeLastWhile { it.isLetter() }
 
         currentPrefix = activeWord
 
@@ -542,21 +763,37 @@ class AnywaaInputMethodService : InputMethodService(), LifecycleOwner, SavedStat
     override fun onDestroy() {
         stopBackspaceRepeat()
 
-        suggestionHandler.removeCallbacks(suggestionRefreshRunnable)
+        suggestionHandler.removeCallbacks(
+            suggestionRefreshRunnable
+        )
 
-        prefs.prefs.unregisterOnSharedPreferenceChangeListener(prefListener)
+        prefs.prefs.unregisterOnSharedPreferenceChangeListener(
+            prefListener
+        )
 
-        systemClipboard.removePrimaryClipChangedListener(clipListener)
+        systemClipboard.removePrimaryClipChangedListener(
+            clipListener
+        )
 
-        if (lifecycleRegistry.currentState == Lifecycle.State.RESUMED) {
-            lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
+        if (lifecycleRegistry.currentState ==
+            Lifecycle.State.RESUMED
+        ) {
+            lifecycleRegistry.handleLifecycleEvent(
+                Lifecycle.Event.ON_PAUSE
+            )
         }
 
-        if (lifecycleRegistry.currentState == Lifecycle.State.STARTED) {
-            lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_STOP)
+        if (lifecycleRegistry.currentState ==
+            Lifecycle.State.STARTED
+        ) {
+            lifecycleRegistry.handleLifecycleEvent(
+                Lifecycle.Event.ON_STOP
+            )
         }
 
-        lifecycleRegistry.handleLifecycleEvent(Lifecycle.Event.ON_DESTROY)
+        lifecycleRegistry.handleLifecycleEvent(
+            Lifecycle.Event.ON_DESTROY
+        )
 
         serviceScope.cancel()
 
