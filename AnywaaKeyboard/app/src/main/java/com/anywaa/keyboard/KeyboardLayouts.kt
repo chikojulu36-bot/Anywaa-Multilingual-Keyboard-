@@ -200,58 +200,71 @@ object KeyboardLayouts {
         enterLabel: String
     ): List<List<KeySpec>> {
 
-        val bases = if (!pageTwo) {
-            listOf(
-                "ሀ", "ለ", "መ", "ሰ", "ረ", "ሸ", "ቀ", "በ", "ተ",
-                "ቸ", "ነ", "ኘ", "አ", "ከ", "ወ", "ዘ", "የ"
-            )
-        } else {
-            listOf(
-                "ሐ", "ሠ", "ቨ", "ኀ", "ኸ", "ዐ", "ዠ", "ደ", "ጀ",
-                "ገ", "ጠ", "ጨ", "ጰ", "ጸ", "ፀ", "ፈ", "ፐ"
-            )
-        }
-
-        val row1 = bases.take(9).map { base ->
-            KeySpec(
-                base,
-                base,
-                base,
-                longPressOptions = getAmharicSevenOrders(base)
-            )
-        }
-
-        val row2 = bases.drop(9).take(8).map { base ->
-            KeySpec(
-                base,
-                base,
-                base,
-                longPressOptions = getAmharicSevenOrders(base)
-            )
-        }
-
-        val row3 = listOf(
-            KeySpec("", labelOverride = "⇧", type = KeyType.SHIFT, weight = 1.4f),
-            KeySpec("፡", "፡", "፡"),
-            KeySpec("።", "።", "።"),
-            KeySpec("፣", "፣", "፣"),
-            KeySpec("፤", "፤", "፤"),
-            KeySpec("፥", "፥", "፥"),
-            KeySpec("፦", "፦", "፦"),
-            KeySpec("", labelOverride = "⌫", type = KeyType.BACKSPACE, weight = 1.4f)
+        val pageOneBases = listOf(
+            "ሀ", "ለ", "መ", "ሰ", "ረ", "ሸ",
+            "ቀ", "በ", "ተ", "ቸ", "ነ", "ኘ",
+            "አ", "ከ", "ወ", "ዘ", "የ"
         )
 
+        // Six characters moved to the fourth Amharic row.
+        val restoredRowFour = listOf(
+            "ደ", "ጀ", "ገ", "ጠ", "ፈ", "ፐ"
+        )
+
+        val pageTwoRemainingBases = listOf(
+            "ሐ", "ሠ", "ቨ", "ኀ", "ኸ", "ዐ",
+            "ዠ", "ጨ", "ጰ", "ጸ", "ፀ"
+        )
+
+        val bases = if (pageTwo) {
+            pageTwoRemainingBases
+        } else {
+            pageOneBases
+        }
+
+        fun makeKey(base: String): KeySpec =
+            KeySpec(
+                base,
+                base,
+                base,
+                longPressOptions = getAmharicSevenOrders(base)
+            )
+
+        val row1 = bases.take(if (pageTwo) 6 else 9).map(::makeKey)
+
+        val row2 = bases.drop(if (pageTwo) 6 else 9).map(::makeKey)
+
+        // No shift key and no unwanted ። key.
         val pageToggle = KeySpec(
             "",
             labelOverride = if (pageTwo) "◀" else "▶",
             type = KeyType.AMHARIC_PAGE_TOGGLE
         )
 
+        val row3 = listOf(
+            pageToggle,
+            makeKey("፡"),
+            makeKey("፣"),
+            makeKey("፤"),
+            makeKey("፥"),
+            makeKey("፦"),
+            KeySpec("", labelOverride = "⌫", type = KeyType.BACKSPACE)
+        )
+
+        // Restored fourth row.
+        val row4 = restoredRowFour.map(::makeKey)
+
         return listOf(
             row1,
             row2,
-            listOf(pageToggle) + row3,
-            bottomRow(KeyboardLanguage.AMHARIC.spaceLabel, "፣", "።", enterLabel)
+            row3,
+            row4,
+            bottomRow(
+                KeyboardLanguage.AMHARIC.spaceLabel,
+                "፣",
+                "።",
+                enterLabel
+            )
         )
     }
 
@@ -272,11 +285,20 @@ object KeyboardLayouts {
             "*", "\"", "'", ":", ";", "!", "?", "=", "_"
         ).map { KeySpec(it, it, it) }
 
+        // Page switch and wider backspace only.
         val row4 = listOf(
-            KeySpec("", labelOverride = "ABC", type = KeyType.SYMBOLS_TOGGLE, weight = 1.4f),
-            KeySpec(",", ",", ","),
-            KeySpec("", labelOverride = "⇧", type = KeyType.SHIFT),
-            KeySpec("", labelOverride = "⌫", type = KeyType.BACKSPACE, weight = 1.4f)
+            KeySpec(
+                "",
+                labelOverride = "=\\<",
+                type = KeyType.SHIFT,
+                weight = 2.0f
+            ),
+            KeySpec(
+                "",
+                labelOverride = "⌫",
+                type = KeyType.BACKSPACE,
+                weight = 1.5f
+            )
         )
 
         return listOf(
@@ -305,11 +327,20 @@ object KeyboardLayouts {
             "[", "]", "<", ">", "©", "®", "™", "✓", "∞"
         ).map { KeySpec(it, it, it) }
 
+        // Return to the first symbols page.
         val row4 = listOf(
-            KeySpec("", labelOverride = "ABC", type = KeyType.SYMBOLS_TOGGLE, weight = 1.4f),
-            KeySpec("", labelOverride = "123", type = KeyType.SYMBOLS_TOGGLE),
-            KeySpec(",", ",", ","),
-            KeySpec("", labelOverride = "⌫", type = KeyType.BACKSPACE, weight = 1.4f)
+            KeySpec(
+                "",
+                labelOverride = "123",
+                type = KeyType.SHIFT,
+                weight = 2.0f
+            ),
+            KeySpec(
+                "",
+                labelOverride = "⌫",
+                type = KeyType.BACKSPACE,
+                weight = 1.5f
+            )
         )
 
         return listOf(
