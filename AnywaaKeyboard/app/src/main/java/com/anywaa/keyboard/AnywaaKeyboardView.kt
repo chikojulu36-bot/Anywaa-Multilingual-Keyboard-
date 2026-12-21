@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -177,7 +176,10 @@ fun KeyboardScreen(
             Spacer(Modifier.weight(1f))
 
             Surface(
-                onClick = onCycleLanguage,
+                onClick = {
+                    selectedAmharicBase = null
+                    onCycleLanguage()
+                },
                 color = palette.specialKeyBackground,
                 shape = RoundedCornerShape(10.dp)
             ) {
@@ -260,21 +262,20 @@ fun KeyboardScreen(
                     language = language,
                     shiftState = shiftState,
                     palette = palette,
-
                     onBackspaceLongPressStart =
                         onBackspaceLongPressStart,
-
                     onBackspaceLongPressEnd =
                         onBackspaceLongPressEnd,
-
                     onKey = { key ->
                         when (key.type) {
-                            KeyType.SYMBOLS_TOGGLE ->
+                            KeyType.SYMBOLS_TOGGLE -> {
                                 activePanel = ActivePanel.LETTERS
+                            }
 
                             KeyType.CHARACTER,
-                            KeyType.SPECIAL_ANYWAA ->
+                            KeyType.SPECIAL_ANYWAA -> {
                                 onKeyPress(key.resolveText(shiftState))
+                            }
 
                             KeyType.SHIFT -> {
                                 if (key.labelOverride == "=\\<" ||
@@ -290,11 +291,11 @@ fun KeyboardScreen(
                             KeyType.SPACE -> onKeyPress(" ")
                             KeyType.ENTER -> onEnter()
                             KeyType.LANGUAGE_SWITCH -> onCycleLanguage()
-                            KeyType.AMHARIC_PAGE_TOGGLE ->
+                            KeyType.AMHARIC_PAGE_TOGGLE -> {
                                 amharicPage = !amharicPage
+                            }
                         }
                     },
-
                     onShiftDoubleTap = onShiftDoubleTap,
                     onCursorMove = onCursorMove
                 )
@@ -351,16 +352,14 @@ fun KeyboardScreen(
                     language = language,
                     shiftState = shiftState,
                     palette = palette,
-
                     onBackspaceLongPressStart =
                         onBackspaceLongPressStart,
-
                     onBackspaceLongPressEnd =
                         onBackspaceLongPressEnd,
-
                     onKey = { key ->
                         when (key.type) {
                             KeyType.SYMBOLS_TOGGLE -> {
+                                selectedAmharicBase = null
                                 activePanel = ActivePanel.SYMBOLS
                                 symbolsPage = 0
                             }
@@ -369,24 +368,40 @@ fun KeyboardScreen(
                             KeyType.SPECIAL_ANYWAA -> {
                                 val text = key.resolveText(shiftState)
 
-                                if (language == KeyboardLanguage.AMHARIC) {
+                                if (language == KeyboardLanguage.AMHARIC &&
+                                    KeyboardLayouts
+                                        .getAmharicSevenOrders(text)
+                                        .isNotEmpty()
+                                ) {
+                                    // Select the Fidel family.
+                                    // Do not type the base character yet.
                                     selectedAmharicBase = text
+                                } else {
+                                    selectedAmharicBase = null
+                                    onKeyPress(text)
                                 }
-
-                                onKeyPress(text)
                             }
 
                             KeyType.SHIFT -> onShiftTap()
                             KeyType.BACKSPACE -> onBackspace()
-                            KeyType.SPACE -> onKeyPress(" ")
-                            KeyType.ENTER -> onEnter()
-                            KeyType.LANGUAGE_SWITCH -> onCycleLanguage()
-
-                            KeyType.AMHARIC_PAGE_TOGGLE ->
+                            KeyType.SPACE -> {
+                                selectedAmharicBase = null
+                                onKeyPress(" ")
+                            }
+                            KeyType.ENTER -> {
+                                selectedAmharicBase = null
+                                onEnter()
+                            }
+                            KeyType.LANGUAGE_SWITCH -> {
+                                selectedAmharicBase = null
+                                onCycleLanguage()
+                            }
+                            KeyType.AMHARIC_PAGE_TOGGLE -> {
+                                selectedAmharicBase = null
                                 amharicPage = !amharicPage
+                            }
                         }
                     },
-
                     onShiftDoubleTap = onShiftDoubleTap,
                     onCursorMove = onCursorMove
                 )
@@ -481,14 +496,6 @@ private fun ClipboardPanel(
     onPaste: (String) -> Unit,
     onTogglePin: (ClipItem) -> Unit
 ) {
-    var clipboardSearch by remember {
-        mutableStateOf("")
-    }
-
-    val filteredClips = items.filter {
-        it.text.contains(clipboardSearch, ignoreCase = true)
-    }
-
     if (items.isEmpty()) {
         Box(
             Modifier
@@ -503,76 +510,41 @@ private fun ClipboardPanel(
             )
         }
     } else {
-        Column(
+        LazyColumn(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(245.dp)
-                .padding(8.dp)
+                .padding(8.dp),
+            verticalArrangement = Arrangement.spacedBy(7.dp)
         ) {
-            OutlinedTextField(
-                value = clipboardSearch,
-                onValueChange = {
-                    clipboardSearch = it
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(56.dp),
-                singleLine = true,
-                placeholder = {
-                    Text("Search clipboard")
-                }
-            )
-
-            if (filteredClips.isEmpty()) {
-                Box(
+            items(items) { item ->
+                Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .weight(1f),
-                    contentAlignment = Alignment.Center
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(palette.keyBackground)
+                        .clickable {
+                            onPaste(item.text)
+                        }
+                        .padding(12.dp),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        "No matching clips",
-                        color = palette.secondaryText,
-                        fontSize = 14.sp
+                        item.text,
+                        color = palette.keyText,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f)
                     )
-                }
-            } else {
-                LazyColumn(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(7.dp)
-                ) {
-                    items(filteredClips) { item ->
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(palette.keyBackground)
-                                .clickable {
-                                    onPaste(item.text)
-                                }
-                                .padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                item.text,
-                                color = palette.keyText,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f)
-                            )
 
-                            Text(
-                                if (item.isPinned) "📌" else "📍",
-                                modifier = Modifier
-                                    .clickable {
-                                        onTogglePin(item)
-                                    }
-                                    .padding(start = 10.dp)
-                            )
-                        }
-                    }
+                    Text(
+                        if (item.isPinned) "📌" else "📍",
+                        modifier = Modifier
+                            .clickable {
+                                onTogglePin(item)
+                            }
+                            .padding(start = 10.dp)
+                    )
                 }
             }
         }
@@ -664,7 +636,6 @@ private fun KeyboardRows(
 
                                                 val repeatJob = launch {
                                                     delay(longPressTimeout)
-
                                                     longPressTriggered = true
                                                     onBackspaceLongPressStart()
                                                 }
