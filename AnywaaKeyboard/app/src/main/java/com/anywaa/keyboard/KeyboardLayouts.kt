@@ -50,7 +50,6 @@ object KeyboardLayouts {
             else -> listOf(base)
         }
 
-    // Permanent compact number row for all three languages and Symbols Page 1.
     private fun numberRow(): List<KeySpec> =
         listOf("1", "2", "3", "4", "5", "6", "7", "8", "9", "0").map {
             KeySpec(it, it, it)
@@ -188,3 +187,4 @@ object KeyboardLayouts {
             val row2 = listOf("ቸ", "ነ", "ኘ", "አ", "ከ", "ወ", "ዘ", "የ").map { base ->
                 KeySpec(base, base, base, longPressOptions = amharicFidelOrders[base].orEmpty())
             }
+            val row3 = listOf(
