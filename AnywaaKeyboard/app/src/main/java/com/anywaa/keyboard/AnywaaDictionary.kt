@@ -106,17 +106,14 @@ class AnywaaDictionary(private val context: Context? = null) {
             cacheSuggestionResult(cacheKey, emptyList())
             return emptyList()
         }
+val firstChar = cleanPrefix.first().lowercaseChar()
 
-        val firstChar = cleanPrefix.first().lowercaseChar()
-        val candidates = linkedMapOf<String, KeyboardLanguage>()
+// Show suggestions from the currently selected language only.
+val candidates = linkedMapOf<String, KeyboardLanguage>()
 
-        indexedWords[language]?.get(firstChar)?.forEach { candidates[it] = language }
-        KeyboardLanguage.entries.forEach { otherLanguage ->
-            indexedWords[otherLanguage]?.get(firstChar)?.forEach { candidate ->
-                candidates.putIfAbsent(candidate, otherLanguage)
-            }
-        }
-
+indexedWords[language]?.get(firstChar)?.forEach { candidate ->
+    candidates[candidate] = language
+}
         val isCapitalized = cleanPrefix.first().isUpperCase()
         val result = candidates.entries
             .filter { (word, _) ->
