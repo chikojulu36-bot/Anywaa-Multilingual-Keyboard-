@@ -599,14 +599,23 @@ private fun KeyboardRows(
                                                 detectTapGestures(onPress = {
                                                     pressed = true
                                                     var longStarted = false
-                                                    val job = launch {
-                                                        delay(longPressTimeout)
-                                                        longStarted = true
-                                                        onBackspaceLongPressStart()
+
+                                                    val released = coroutineScope {
+                                                        val job = launch {
+                                                            delay(longPressTimeout)
+                                                            longStarted = true
+                                                            onBackspaceLongPressStart()
+                                                        }
+
+                                                        try {
+                                                            tryAwaitRelease()
+                                                        } finally {
+                                                            job.cancel()
+                                                        }
                                                     }
-                                                    val released = tryAwaitRelease()
-                                                    job.cancel()
+
                                                     pressed = false
+
                                                     if (longStarted) {
                                                         onBackspaceLongPressEnd()
                                                     } else if (released) {
@@ -630,8 +639,11 @@ private fun KeyboardRows(
                                                                     delay(65L)
                                                                 }
                                                             }
-                                                            tryAwaitRelease()
-                                                            repeatJob.cancel()
+                                                            try {
+                                                                tryAwaitRelease()
+                                                            } finally {
+                                                                repeatJob.cancel()
+                                                            }
                                                         }
                                                     } else {
                                                         tryAwaitRelease()
