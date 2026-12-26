@@ -939,46 +939,44 @@ private fun KeyboardRows(
                                         when {
 
                                             // BACKSPACE
-                                            key.type == KeyType.BACKSPACE -> {
-                                                Modifier.pointerInput(
-                                                    key,
-                                                    longPressTimeout
-                                                ) {
-                                                    detectTapGestures(
-                                                        onPress = {
+                                            
+key.type == KeyType.BACKSPACE -> {
+    Modifier.pointerInput(key, longPressTimeout) {
+        detectTapGestures(
+            onPress = {
+                pressed = true
+                var longStarted = false
 
-                                                            pressed = true
-                                                            var longStarted = false
+                try {
+                    coroutineScope {
+                        val longJob = launch {
+                            delay(longPressTimeout)
+                            longStarted = true
+                            onBackspaceLongPressStart()
+                        }
 
-                                                            val longJob = launch {
-                                                                delay(longPressTimeout)
-                                                                longStarted = true
-                                                                onBackspaceLongPressStart()
-                                                            }
+                        try {
+                            val released = tryAwaitRelease()
 
-                                                            val released = try {
-                                                                tryAwaitRelease()
-                                                            } finally {
-                                                                longJob.cancel()
-                                                                pressed = false
+                            if (released && !longStarted) {
+                                onKey(key)
+                            }
+                        } finally {
+                            longJob.cancel()
+                        }
+                    }
+                } finally {
+                    pressed = false
 
-                                                                if (longStarted) {
-                                                                    onBackspaceLongPressEnd()
-                                                                }
-                                                            }
-
-                                                            if (
-                                                                released &&
-                                                                !longStarted
-                                                            ) {
-                                                                onKey(key)
-                                                            }
-                                                        }
-                                                    )
-                                                }
-                                            }
-
-                                            // CHARACTER WITH LONG-PRESS ALTERNATIVES
+                    if (longStarted) {
+                        onBackspaceLongPressEnd()
+                    }
+                }
+            }
+        )
+    }
+}
+  // CHARACTER WITH LONG-PRESS ALTERNATIVES
                                             hasAlternatives -> {
                                                 Modifier.pointerInput(
                                                     key,
