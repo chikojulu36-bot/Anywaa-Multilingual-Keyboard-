@@ -18,7 +18,6 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -28,7 +27,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalViewConfiguration
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -130,7 +128,8 @@ fun KeyboardScreen(
     onCycleLanguage: () -> Unit,
     onSuggestionClick: (String) -> Unit,
     onCursorMove: (Int) -> Unit,
-    onTogglePinClip: (ClipItem) -> Unit
+    onTogglePinClip: (ClipItem) -> Unit,
+    onDeleteClip: (ClipItem) -> Unit
 ) {
     val palette = remember(theme) {
         getKeyboardPalette(theme)
@@ -173,7 +172,6 @@ fun KeyboardScreen(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(5.dp)
         ) {
-
             listOf(
                 Triple("⌨", "Keys", ActivePanel.LETTERS),
                 Triple("😊", "Emoji", ActivePanel.EMOJI),
@@ -306,10 +304,11 @@ fun KeyboardScreen(
 
             ActivePanel.CLIPBOARD -> {
                 ClipboardPanel(
-                    clipboardItems,
-                    palette,
-                    onKeyPress,
-                    onTogglePinClip
+                    items = clipboardItems,
+                    palette = palette,
+                    onPaste = onKeyPress,
+                    onTogglePin = onTogglePinClip,
+                    onDelete = onDeleteClip
                 )
             }
 
@@ -491,75 +490,7 @@ fun KeyboardScreen(
 }
 
 // ------------------------------------------------------------
-// SEARCH FIELD
-// ------------------------------------------------------------
-
-@Composable
-private fun KeyboardSearchField(
-    query: String,
-    onQueryChange: (String) -> Unit,
-    palette: KeyboardPalette,
-    placeholder: String
-) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .height(40.dp)
-            .clip(RoundedCornerShape(11.dp))
-            .background(palette.keyBackground)
-            .border(
-                1.dp,
-                palette.specialKeyBackground,
-                RoundedCornerShape(11.dp)
-            )
-            .padding(horizontal = 11.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            "⌕",
-            fontSize = 19.sp,
-            color = palette.secondaryText
-        )
-
-        Spacer(Modifier.width(8.dp))
-
-        Box(Modifier.weight(1f)) {
-
-            if (query.isEmpty()) {
-                Text(
-                    placeholder,
-                    color = palette.secondaryText,
-                    fontSize = 13.sp
-                )
-            }
-
-            BasicTextField(
-                value = query,
-                onValueChange = onQueryChange,
-                singleLine = true,
-                textStyle = TextStyle(
-                    color = palette.keyText,
-                    fontSize = 13.sp
-                ),
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
-
-        if (query.isNotEmpty()) {
-            Text(
-                "×",
-                color = palette.secondaryText,
-                fontSize = 20.sp,
-                modifier = Modifier.clickable {
-                    onQueryChange("")
-                }
-            )
-        }
-    }
-}
-
-// ------------------------------------------------------------
-// EMOJI PANEL
+// EMOJI PANEL - SEARCH REMOVED
 // ------------------------------------------------------------
 
 @Composable
@@ -571,25 +502,9 @@ private fun EmojiPanel(
         mutableStateOf("Smileys")
     }
 
-    var searchQuery by remember {
-        mutableStateOf("")
-    }
-
     val categories = EmojiCatalog.categories.keys.toList()
 
-    val allEmojis = remember {
-        EmojiCatalog.categories.values.flatten().distinct()
-    }
-
-    val shown = remember(searchQuery, selectedCategory) {
-        if (searchQuery.isNotBlank()) {
-            allEmojis.filter {
-                it.contains(searchQuery.trim(), ignoreCase = true)
-            }
-        } else {
-            EmojiCatalog.categories[selectedCategory].orEmpty()
-        }
-    }
+    val shown = EmojiCatalog.categories[selectedCategory].orEmpty()
 
     Column(
         Modifier
@@ -597,14 +512,6 @@ private fun EmojiPanel(
             .height(245.dp)
             .padding(horizontal = 8.dp)
     ) {
-        KeyboardSearchField(
-            searchQuery,
-            { searchQuery = it },
-            palette,
-            "Search emojis"
-        )
-
-        Spacer(Modifier.height(5.dp))
 
         LazyRow(
             Modifier
@@ -615,13 +522,11 @@ private fun EmojiPanel(
         ) {
             items(categories) { category ->
 
-                val selected =
-                    category == selectedCategory && searchQuery.isEmpty()
+                val selected = category == selectedCategory
 
                 Surface(
                     onClick = {
                         selectedCategory = category
-                        searchQuery = ""
                     },
                     color = if (selected) {
                         palette.accentColor
@@ -644,7 +549,7 @@ private fun EmojiPanel(
             }
         }
 
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(6.dp))
 
         if (shown.isEmpty()) {
             Box(
@@ -654,7 +559,7 @@ private fun EmojiPanel(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    "No matching emojis",
+                    "No emojis in this category",
                     color = palette.secondaryText,
                     fontSize = 13.sp
                 )
@@ -805,15 +710,15 @@ private fun KeyboardRows(
     Column(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 6.dp, vertical = 3.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+            .padding(horizontal = 7.dp, vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
 
         rows.forEach { row ->
 
             Row(
                 Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                horizontalArrangement = Arrangement.spacedBy(7.dp)
             ) {
 
                 row.forEach { key ->
@@ -930,44 +835,50 @@ private fun KeyboardRows(
                                         when {
 
                                             // BACKSPACE
-                                            
-key.type == KeyType.BACKSPACE -> {
-    Modifier.pointerInput(key, longPressTimeout) {
-        detectTapGestures(
-            onPress = {
-                pressed = true
-                var longStarted = false
+                                            key.type == KeyType.BACKSPACE -> {
+                                                Modifier.pointerInput(
+                                                    key,
+                                                    longPressTimeout
+                                                ) {
+                                                    detectTapGestures(
+                                                        onPress = {
+                                                            pressed = true
+                                                            var longStarted = false
 
-                try {
-                    coroutineScope {
-                        val longJob = launch {
-                            delay(longPressTimeout)
-                            longStarted = true
-                            onBackspaceLongPressStart()
-                        }
+                                                            try {
+                                                                coroutineScope {
+                                                                    val longJob = launch {
+                                                                        delay(longPressTimeout)
+                                                                        longStarted = true
+                                                                        onBackspaceLongPressStart()
+                                                                    }
 
-                        try {
-                            val released = tryAwaitRelease()
+                                                                    try {
+                                                                        val released = tryAwaitRelease()
 
-                            if (released && !longStarted) {
-                                onKey(key)
-                            }
-                        } finally {
-                            longJob.cancel()
-                        }
-                    }
-                } finally {
-                    pressed = false
+                                                                        if (
+                                                                            released &&
+                                                                            !longStarted
+                                                                        ) {
+                                                                            onKey(key)
+                                                                        }
+                                                                    } finally {
+                                                                        longJob.cancel()
+                                                                    }
+                                                                }
+                                                            } finally {
+                                                                pressed = false
 
-                    if (longStarted) {
-                        onBackspaceLongPressEnd()
-                    }
-                }
-            }
-        )
-    }
-}
-  // CHARACTER WITH LONG-PRESS ALTERNATIVES
+                                                                if (longStarted) {
+                                                                    onBackspaceLongPressEnd()
+                                                                }
+                                                            }
+                                                        }
+                                                    )
+                                                }
+                                            }
+
+                                            // CHARACTER WITH LONG-PRESS ALTERNATIVES
                                             hasAlternatives -> {
                                                 Modifier.pointerInput(
                                                     key,
@@ -994,11 +905,9 @@ key.type == KeyType.BACKSPACE -> {
                                                                 )
 
                                                             if (longPress == null) {
-                                                                // NORMAL TAP
                                                                 onKey(key)
                                                             } else {
 
-                                                                // LONG PRESS
                                                                 alternativesOpen = true
 
                                                                 val optionWidth = 44.dp.toPx()
@@ -1113,7 +1022,6 @@ key.type == KeyType.BACKSPACE -> {
 
                                                             try {
 
-                                                                // Immediate first character
                                                                 onKey(key)
 
                                                                 if (canRepeat) {
@@ -1148,7 +1056,28 @@ key.type == KeyType.BACKSPACE -> {
                                                 }
                                             }
 
-                                            // SPECIAL KEYS
+                                            // SPACEBAR
+                                            key.type == KeyType.SPACE -> {
+                                                Modifier.pointerInput(key) {
+                                                    detectTapGestures(
+                                                        onTap = {
+                                                            pressed = false
+                                                            onKey(key)
+                                                        },
+                                                        onLongPress = {
+                                                            pressed = false
+                                                            onCursorMove(-1)
+                                                        },
+                                                        onPress = {
+                                                            pressed = true
+                                                            tryAwaitRelease()
+                                                            pressed = false
+                                                        }
+                                                    )
+                                                }
+                                            }
+
+                                            // OTHER SPECIAL KEYS
                                             else -> {
                                                 Modifier.combinedClickable(
                                                     onClick = {
@@ -1159,11 +1088,7 @@ key.type == KeyType.BACKSPACE -> {
                                                             onShiftDoubleTap()
                                                         }
                                                     },
-                                                    onLongClick = {
-                                                        if (key.type == KeyType.SPACE) {
-                                                            onCursorMove(-1)
-                                                        }
-                                                    }
+                                                    onLongClick = {}
                                                 )
                                             }
                                         }
@@ -1193,7 +1118,6 @@ key.type == KeyType.BACKSPACE -> {
                         }
 
                         // ALTERNATIVES POPUP
-                        // Hidden until a long press is detected.
                         if (alternativesOpen && hasAlternatives) {
 
                             Row(
