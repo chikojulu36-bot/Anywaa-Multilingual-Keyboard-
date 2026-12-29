@@ -697,38 +697,16 @@ private fun ClipboardPanel(
     items: List<ClipItem>,
     palette: KeyboardPalette,
     onPaste: (String) -> Unit,
-    onTogglePin: (ClipItem) -> Unit
+    onTogglePin: (ClipItem) -> Unit,
+    onDelete: (ClipItem) -> Unit
 ) {
-    var searchQuery by remember {
-        mutableStateOf("")
-    }
-
-    val shown = remember(items, searchQuery) {
-        if (searchQuery.isBlank()) {
-            items
-        } else {
-            items.filter {
-                it.text.contains(searchQuery, ignoreCase = true)
-            }
-        }
-    }
-
     Column(
         Modifier
             .fillMaxWidth()
             .height(245.dp)
             .padding(horizontal = 8.dp)
     ) {
-        KeyboardSearchField(
-            searchQuery,
-            { searchQuery = it },
-            palette,
-            "Search copied text"
-        )
-
-        Spacer(Modifier.height(6.dp))
-
-        if (shown.isEmpty()) {
+        if (items.isEmpty()) {
             Box(
                 Modifier
                     .fillMaxWidth()
@@ -736,11 +714,7 @@ private fun ClipboardPanel(
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    if (items.isEmpty()) {
-                        "Copied text will appear here"
-                    } else {
-                        "No matching clipboard items"
-                    },
+                    "Clipboard is empty",
                     color = palette.secondaryText,
                     fontSize = 13.sp
                 )
@@ -752,35 +726,52 @@ private fun ClipboardPanel(
                     .weight(1f),
                 verticalArrangement = Arrangement.spacedBy(7.dp)
             ) {
-                items(shown, key = { it.text }) { item ->
-
+                items(
+                    items,
+                    key = { it.text }
+                ) { item ->
                     Row(
                         Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(11.dp))
                             .background(palette.keyBackground)
-                            .clickable {
-                                onPaste(item.text)
-                            }
-                            .padding(11.dp),
+                            .padding(9.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
+                        // PASTE
                         Text(
                             item.text,
                             color = palette.keyText,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                             fontSize = 13.sp,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier
+                                .weight(1f)
+                                .clickable {
+                                    onPaste(item.text)
+                                }
+                                .padding(4.dp)
                         )
 
+                        // PIN / UNPIN
                         Text(
                             if (item.isPinned) "📌" else "📍",
                             modifier = Modifier
                                 .clickable {
                                     onTogglePin(item)
                                 }
-                                .padding(start = 12.dp),
+                                .padding(7.dp),
+                            fontSize = 17.sp
+                        )
+
+                        // DELETE
+                        Text(
+                            "🗑️",
+                            modifier = Modifier
+                                .clickable {
+                                    onDelete(item)
+                                }
+                                .padding(7.dp),
                             fontSize = 17.sp
                         )
                     }
@@ -814,15 +805,15 @@ private fun KeyboardRows(
     Column(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 5.dp, vertical = 2.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp)
+            .padding(horizontal = 6.dp, vertical = 3.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
 
         rows.forEach { row ->
 
             Row(
                 Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                horizontalArrangement = Arrangement.spacedBy(5.dp)
             ) {
 
                 row.forEach { key ->
