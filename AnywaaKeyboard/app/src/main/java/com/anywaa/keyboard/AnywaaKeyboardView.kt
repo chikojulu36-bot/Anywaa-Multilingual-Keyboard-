@@ -436,13 +436,15 @@ fun KeyboardScreen(
                                 val text = key.resolveText(shiftState)
 
                                 if (
-                                    language == KeyboardLanguage.AMHARIC &&
-                                    KeyboardLayouts.getAmharicSevenOrders(text).isNotEmpty()
-                                ) {
-                                    selectedAmharicBase = text
-                                } else {
-                                    selectedAmharicBase = null
-                                    onKeyPress(text)
+    language == KeyboardLanguage.AMHARIC &&
+    KeyboardLayouts.getAmharicSevenOrders(text).size > 1
+) {
+    // Only genuine Fidel bases open the Fidel order strip
+    selectedAmharicBase = text
+} else {
+    // Numbers, punctuation and marks insert immediately
+    selectedAmharicBase = null
+    onKeyPress(text)
                                 }
                             }
 
