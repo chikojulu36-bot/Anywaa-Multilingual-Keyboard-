@@ -264,13 +264,29 @@ class AnywaaInputMethodService :
 
                     onTogglePinClip = { item ->
                         val index =
-                            clipboardHistory.indexOf(item)
+                            clipboardHistory.indexOfFirst {
+                                it.text == item.text
+                            }
 
                         if (index != -1) {
                             clipboardHistory[index] =
-                                item.copy(
-                                    isPinned = !item.isPinned
+                                clipboardHistory[index].copy(
+                                    isPinned = !clipboardHistory[index].isPinned
                                 )
+                        }
+                    },
+
+                    // DELETE ONE CLIPBOARD ITEM
+                    onDeleteClip = { item ->
+                        triggerFeedback()
+
+                        val index =
+                            clipboardHistory.indexOfFirst {
+                                it.text == item.text
+                            }
+
+                        if (index != -1) {
+                            clipboardHistory.removeAt(index)
                         }
                     }
                 )
@@ -319,7 +335,6 @@ class AnywaaInputMethodService :
         isPrivateInput.value =
             isPassword || disablesPersonalizedLearning
 
-        // Clear old word state when a new input field starts.
         currentPrefix = ""
         previousWord = ""
         currentSuggestions.clear()
@@ -496,7 +511,6 @@ class AnywaaInputMethodService :
 
         isBackspaceRepeating = true
 
-        // Delete immediately when long press begins.
         handleBackspace()
 
         suggestionHandler.removeCallbacks(
