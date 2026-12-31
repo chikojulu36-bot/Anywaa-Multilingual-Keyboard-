@@ -436,15 +436,15 @@ fun KeyboardScreen(
                                 val text = key.resolveText(shiftState)
 
                                 if (
-    language == KeyboardLanguage.AMHARIC &&
-    KeyboardLayouts.getAmharicSevenOrders(text).size > 1
-) {
-    // Only genuine Fidel bases open the Fidel order strip
-    selectedAmharicBase = text
-} else {
-    // Numbers, punctuation and marks insert immediately
-    selectedAmharicBase = null
-    onKeyPress(text)
+                                    language == KeyboardLanguage.AMHARIC &&
+                                    KeyboardLayouts.getAmharicSevenOrders(text).size > 1
+                                ) {
+                                    // Only genuine Fidel bases open the Fidel order strip
+                                    selectedAmharicBase = text
+                                } else {
+                                    // Numbers, punctuation and marks insert immediately
+                                    selectedAmharicBase = null
+                                    onKeyPress(text)
                                 }
                             }
 
@@ -712,15 +712,15 @@ private fun KeyboardRows(
     Column(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 7.dp, vertical = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+            .padding(horizontal = 5.dp, vertical = 3.dp),
+        verticalArrangement = Arrangement.spacedBy(9.dp)
     ) {
 
         rows.forEach { row ->
 
             Row(
                 Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(7.dp)
+                horizontalArrangement = Arrangement.spacedBy(9.dp)
             ) {
 
                 row.forEach { key ->
@@ -796,7 +796,7 @@ private fun KeyboardRows(
                     Box(
                         Modifier
                             .weight(key.weight)
-                            .height(43.dp)
+                            .height(37.dp)
                             .then(
                                 if (alternativesOpen) {
                                     Modifier.zIndex(10f)
