@@ -713,7 +713,7 @@ private fun KeyboardRows(
         Modifier
             .fillMaxWidth()
             .padding(horizontal = 5.dp, vertical = 3.dp),
-        verticalArrangement = Arrangement.spacedBy(9.dp)
+        verticalArrangement = Arrangement.spacedBy(7.dp)
     ) {
 
         rows.forEach { row ->
