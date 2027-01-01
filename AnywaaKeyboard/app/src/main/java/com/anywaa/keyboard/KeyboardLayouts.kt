@@ -1,4 +1,3 @@
-
 package com.anywaa.keyboard
 
 object KeyboardLayouts {
@@ -117,7 +116,6 @@ object KeyboardLayouts {
             KeySpec("p", "P", "P")
         )
 
-        // Apostrophe and hyphen removed from the main Anywaa letter row.
         val row3 = listOf(
             KeySpec("a", "A", "A", longPressOptions = listOf("ä", "Ä", "á", "à", "@"), longPressHint = "ä"),
             KeySpec("d", "D", "D", longPressOptions = listOf("dh", "Dh", "DH"), longPressHint = "dh"),
@@ -200,25 +198,20 @@ object KeyboardLayouts {
     ): List<List<KeySpec>> {
 
         val pageOneBases = listOf(
-            "ሀ", "ለ", "መ", "ሰ", "ረ", "ሸ",
-            "ቀ", "በ", "ተ", "ቸ", "ነ", "ኘ",
-            "አ", "ከ", "ወ", "ዘ", "የ"
+            "ሀ", "ለ", "መ", "ሰ", "ረ", "ሸ", "ቀ", "በ", "ተ",
+            "ቸ", "ነ", "ኘ", "አ", "ከ", "ወ", "ዘ", "የ"
         )
 
-        val restoredRowFour = listOf(
+        val sharedRowThree = listOf(
             "ደ", "ጀ", "ገ", "ጠ", "ፈ", "ፐ"
         )
 
         val pageTwoRemainingBases = listOf(
-            "ሐ", "ሠ", "ቨ", "ኀ", "ኸ", "ዐ",
-            "ዠ", "ጨ", "ጰ", "ጸ", "ፀ"
+            "ሐ", "ሠ", "ቨ", "ኀ", "ኸ", "ዐ", "ዠ",
+            "ጨ", "ጰ", "ጸ", "ፀ", "ቈ", "ኰ", "ጐ"
         )
 
-        val bases = if (pageTwo) {
-            pageTwoRemainingBases
-        } else {
-            pageOneBases
-        }
+        val bases = if (pageTwo) pageTwoRemainingBases else pageOneBases
 
         fun makeKey(base: String): KeySpec =
             KeySpec(
@@ -227,163 +220,48 @@ object KeyboardLayouts {
                 base,
                 longPressOptions = getAmharicSevenOrders(base)
             )
-
-        val row1 = bases.take(if (pageTwo) 6 else 9).map(::makeKey)
-
-        val row2 = bases.drop(if (pageTwo) 6 else 9).map(::makeKey)
-
-        val pageToggle = KeySpec(
-            "",
-            labelOverride = if (pageTwo) "◀" else "▶",
-            type = KeyType.AMHARIC_PAGE_TOGGLE
-        )
-
-        // Third row: page button, six letters and backspace.
-        val row3 = listOf(pageToggle) +
-            restoredRowFour.map(::makeKey) +
-            listOf(KeySpec("", labelOverride = "⌫", type = KeyType.BACKSPACE))
-
-        // Fourth row: all six Amharic punctuation marks.
-        val row4 = listOf(
-            makeKey("፡"),
-            makeKey("፣"),
-            makeKey("፤"),
-            makeKey("፥"),
-            makeKey("፦"),
-            makeKey("።")
-        )
-
-        return listOf(
-            row1,
-            row2,
-            row3,
-            row4,
-            bottomRow(
-                KeyboardLanguage.AMHARIC.spaceLabel,
-                "፣",
-                "።",
-                enterLabel
-            )
-        )
-    }
-
-    private fun symbolsPageOne(
-        language: KeyboardLanguage,
-        enterLabel: String
-    ): List<List<KeySpec>> {
-
-        val row1 = listOf(
-            "1", "2", "3", "4", "5", "6", "7", "8", "9", "0"
-        ).map { KeySpec(it, it, it) }
-
-        val row2 = listOf(
-            "@", "#", "\$", "%", "&", "-", "+", "(", ")", "/"
-        ).map { KeySpec(it, it, it) }
-
-        val row3 = listOf(
-            "*", "\"", "'", ":", ";", "!", "?", "=", "_"
-        ).map { KeySpec(it, it, it) }
-
-        val row4 = listOf(
-            KeySpec(
-                "",
-                labelOverride = "=\\<",
-                type = KeyType.SHIFT,
-                weight = 2.0f
-            ),
-            KeySpec(
-                "",
-                labelOverride = "⌫",
-                type = KeyType.BACKSPACE,
-                weight = 1.5f
-            )
-        )
-
-        return listOf(
-            row1,
-            row2,
-            row3,
-            row4,
-            bottomRow(language.spaceLabel, ",", ".", enterLabel, symbolsMode = true)
-        )
-    }
-
-    private fun symbolsPageTwo(
-        language: KeyboardLanguage,
-        enterLabel: String
-    ): List<List<KeySpec>> {
-
-        val row1 = listOf(
-            "~", "`", "|", "•", "√", "π", "÷", "×", "¶", "∆"
-        ).map { KeySpec(it, it, it) }
-
-        val row2 = listOf(
-            "£", "¢", "€", "¥", "^", "°", "=", "{", "}", "\\"
-        ).map { KeySpec(it, it, it) }
-
-        val row3 = listOf(
-            "[", "]", "<", ">", "©", "®", "™", "✓", "∞"
-        ).map { KeySpec(it, it, it) }
-
-        val row4 = listOf(
-            KeySpec(
-                "",
-                labelOverride = "123",
-                type = KeyType.SHIFT,
-                weight = 2.0f
-            ),
-            KeySpec(
-                "",
-                labelOverride = "⌫",
-                type = KeyType.BACKSPACE,
-                weight = 1.5f
-            )
-        )
-
-        return listOf(
-            row1,
-            row2,
-            row3,
-            row4,
-            bottomRow(language.spaceLabel, ",", ".", enterLabel, symbolsMode = true)
-        )
-    }
-
-    private fun bottomRow(
-        spaceLabel: String,
-        leftPunct: String,
-        rightPunct: String,
-        enterLabel: String,
-        symbolsMode: Boolean = false
-    ): List<KeySpec> {
-
-        return listOf(
-            KeySpec(
-                "",
-                labelOverride = if (symbolsMode) "ABC" else "#+=",
-                type = KeyType.SYMBOLS_TOGGLE,
-                weight = 1.35f
-            ),
-            KeySpec(leftPunct, leftPunct, leftPunct),
-            KeySpec(
-                "",
-                labelOverride = "🌐",
-                type = KeyType.LANGUAGE_SWITCH,
-                weight = 1.15f
-            ),
-            KeySpec(
-                " ",
-                labelOverride = spaceLabel,
-                type = KeyType.SPACE,
-                weight = 4.0f
-            ),
-            KeySpec(rightPunct, rightPunct, rightPunct),
-            KeySpec(
-                "",
-                labelOverride = enterLabel,
-                type = KeyType.ENTER,
-                weight = 1.5f
-            )
-        )
-    }
+return listOf(
+row1,
+row2,
+row3,
+row4,
+bottomRow(language.spaceLabel, ",", ".", enterLabel, symbolsMode = true)
+)
+}
+private fun bottomRow(
+spaceLabel: String,
+leftPunct: String,
+rightPunct: String,
+enterLabel: String,
+symbolsMode: Boolean = false
+): List {
+return listOf(
+KeySpec(
+"",
+labelOverride = if (symbolsMode) "ABC" else "#+=",
+type = KeyType.SYMBOLS_TOGGLE,
+weight = 1.35f
+),
+KeySpec(leftPunct, leftPunct, leftPunct),
+KeySpec(
+"",
+labelOverride = "🌐",
+type = KeyType.LANGUAGE_SWITCH,
+weight = 1.15f
+),
+KeySpec(
+" ",
+labelOverride = spaceLabel,
+type = KeyType.SPACE,
+weight = 4.0f
+),
+KeySpec(rightPunct, rightPunct, rightPunct),
+KeySpec(
+"",
+labelOverride = enterLabel,
+type = KeyType.ENTER,
+weight = 1.5f
+)
+)
+}
 }
