@@ -117,15 +117,14 @@ object KeyboardLayouts {
             KeySpec("p", "P", "P")
         )
 
+        // Apostrophe and hyphen removed from the main Anywaa letter row.
         val row3 = listOf(
             KeySpec("a", "A", "A", longPressOptions = listOf("ä", "Ä", "á", "à", "@"), longPressHint = "ä"),
             KeySpec("d", "D", "D", longPressOptions = listOf("dh", "Dh", "DH"), longPressHint = "dh"),
             KeySpec("g", "G", "G", longPressOptions = listOf("ng", "ŋ", "Ng", "NG"), longPressHint = "ng"),
             KeySpec("j", "J", "J", longPressOptions = listOf("z", "Z"), longPressHint = "z"),
             KeySpec("k", "K", "K", longPressOptions = listOf("q", "Q"), longPressHint = "q"),
-            KeySpec("l", "L", "L"),
-            KeySpec("'", "'", "'", longPressOptions = listOf("\"", "ʼ", "‘", "’"), longPressHint = "\""),
-            KeySpec("-", "-", "-", longPressOptions = listOf("_", "–", "—", "/"), longPressHint = "_")
+            KeySpec("l", "L", "L")
         )
 
         val row4 = listOf(
@@ -239,14 +238,12 @@ object KeyboardLayouts {
             type = KeyType.AMHARIC_PAGE_TOGGLE
         )
 
-        // Third row: the six Amharic letters, with the existing controls.
-        val row3 = listOf(
-            pageToggle,
-            *restoredRowFour.map(::makeKey).toTypedArray(),
-            KeySpec("", labelOverride = "⌫", type = KeyType.BACKSPACE)
-        )
+        // Third row: page button, six letters and backspace.
+        val row3 = listOf(pageToggle) +
+            restoredRowFour.map(::makeKey) +
+            listOf(KeySpec("", labelOverride = "⌫", type = KeyType.BACKSPACE))
 
-        // Fourth row: the six Amharic punctuation marks.
+        // Fourth row: all six Amharic punctuation marks.
         val row4 = listOf(
             makeKey("፡"),
             makeKey("፣"),
