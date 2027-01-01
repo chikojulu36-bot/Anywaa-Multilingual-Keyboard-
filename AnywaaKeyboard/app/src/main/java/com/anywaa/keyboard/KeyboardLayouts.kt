@@ -206,7 +206,6 @@ object KeyboardLayouts {
             "አ", "ከ", "ወ", "ዘ", "የ"
         )
 
-        // Six characters moved to the fourth Amharic row.
         val restoredRowFour = listOf(
             "ደ", "ጀ", "ገ", "ጠ", "ፈ", "ፐ"
         )
@@ -234,25 +233,28 @@ object KeyboardLayouts {
 
         val row2 = bases.drop(if (pageTwo) 6 else 9).map(::makeKey)
 
-        // No shift key and no unwanted ። key.
         val pageToggle = KeySpec(
             "",
             labelOverride = if (pageTwo) "◀" else "▶",
             type = KeyType.AMHARIC_PAGE_TOGGLE
         )
 
+        // Third row: the six Amharic letters, with the existing controls.
         val row3 = listOf(
             pageToggle,
+            *restoredRowFour.map(::makeKey).toTypedArray(),
+            KeySpec("", labelOverride = "⌫", type = KeyType.BACKSPACE)
+        )
+
+        // Fourth row: the six Amharic punctuation marks.
+        val row4 = listOf(
             makeKey("፡"),
             makeKey("፣"),
             makeKey("፤"),
             makeKey("፥"),
             makeKey("፦"),
-            KeySpec("", labelOverride = "⌫", type = KeyType.BACKSPACE)
+            makeKey("።")
         )
-
-        // Restored fourth row.
-        val row4 = restoredRowFour.map(::makeKey)
 
         return listOf(
             row1,
@@ -285,7 +287,6 @@ object KeyboardLayouts {
             "*", "\"", "'", ":", ";", "!", "?", "=", "_"
         ).map { KeySpec(it, it, it) }
 
-        // Page switch and wider backspace only.
         val row4 = listOf(
             KeySpec(
                 "",
@@ -327,7 +328,6 @@ object KeyboardLayouts {
             "[", "]", "<", ">", "©", "®", "™", "✓", "∞"
         ).map { KeySpec(it, it, it) }
 
-        // Return to the first symbols page.
         val row4 = listOf(
             KeySpec(
                 "",
